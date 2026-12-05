@@ -8,7 +8,7 @@ const SITE = {
   name: "모닥모닥", // 프로그램 이름
   region: "광주",
   applyUrl: "https://docs.google.com/forms/d/e/1FAIpQLSeZ92puw8_BRI9zO_YJjIXRErtEOI0tMg5V7rdpXReNOiXrqA/viewform", // 신청 설문(구글 설문) 주소. 비워 두면 "신청 준비 중"으로 보입니다
-  instagramUrl: "", // 인스타그램 계정 주소. 비워 두면 링크가 보이지 않습니다
+  instagramUrl: "https://www.instagram.com/modakmodak.gwangju/", // 인스타그램 계정 주소. 비워 두면 링크가 보이지 않습니다
   recruitUntil: "2027-01-31", // 모집 마감일
   costText: "공간과 다과 실비를 4명이 똑같이 나눕니다. 사용 내역은 모두 공개하고, 운영자가 가져가는 돈은 없습니다.",
 };
