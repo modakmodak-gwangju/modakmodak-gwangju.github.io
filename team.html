@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우리 팀</title>
+  <!-- 팀 화면은 검색에 나오지 않게 합니다 -->
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="index.html" data-site-name>모닥모닥</a>
+      <nav><a href="index.html">소개</a></nav>
+    </header>
+
+    <!-- 팀 코드를 입력하는 화면 -->
+    <div class="enter" id="team-enter">
+      <h1>우리 팀 화면</h1>
+      <p class="note">운영자에게 받은 팀 코드를 입력하세요. 모임 날짜에 맞춰 회차 안내가 하나씩 열립니다.</p>
+      <form id="team-form">
+        <input id="team-code" type="text" placeholder="팀 코드" autocomplete="off" aria-label="팀 코드" required>
+        <button class="button" type="submit">들어가기</button>
+      </form>
+      <p class="error" id="team-error" role="alert"></p>
+    </div>
+
+    <!-- 팀을 찾으면 여기에 회차 목록이 그려집니다 -->
+    <div id="team-view" hidden></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>renderTeamPage();</script>
+</body>
+</html>
