@@ -8,8 +8,9 @@
   <meta name="theme-color" content="#130804">
   <!-- 브라우저 탭에 보이는 작은 아이콘 -->
   <link rel="icon" href="logo.png">
-  <!-- 제목 글꼴(Paperlogy)은 fonts 폴더에서, 본문(Pretendard)과 인증서 글꼴(Hahmlet)은 바깥에서 불러옵니다 -->
-  <link rel="preload" href="fonts/Paperlogy-7Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- 제목(KIMM)과 본문(A2Z) 글꼴은 fonts 폴더에서 불러옵니다. 두 글꼴에 없는 드문 글자는 Pretendard, 인증서는 Hahmlet 으로 나옵니다 -->
+  <link rel="preload" href="fonts/KIMM-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/A2Z-4Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;700&display=swap">
   <link rel="stylesheet" href="styles.css">
@@ -32,6 +33,7 @@
           <h1>네 사람,<br>21일의 도전</h1>
           <p>광주에서 처음 만난 네 사람이 여섯 번 모여 게임을 합니다. 마지막 날, 함께한 사람들이 나만의 기록을 인증해 줍니다.</p>
         </div>
+        <button type="button" class="motion" id="motion" hidden></button>
       </div>
       <figure class="tile t-r1"><video autoplay muted loop playsinline poster="images/r1.webp" aria-hidden="true"><source src="images/r1.mp4" type="video/mp4"></video><figcaption>떡볶이 200인분을 만들어 봤다</figcaption></figure>
       <figure class="tile t-r8"><img src="images/r8.webp" alt="" width="1000" height="1000"><figcaption>스티커든 영수증이든 무언가를 모은다</figcaption></figure>
@@ -79,7 +81,7 @@
           <p>점수나 등수가 아닙니다. 21일을 함께 보낸 세 사람이 직접 보고 지어 준 이름입니다.</p>
           <p class="small">인증서의 내용은 보여 드리기 위한 예시입니다.</p>
         </div>
-        <div class="cert-sample" aria-label="기록 인증서 예시">
+        <div class="cert-sample" role="group" aria-label="기록 인증서 예시">
           <p class="cert-title">기록 인증서</p>
           <p class="cert-record">말없이 떡볶이 200인분을 만들어 본 사람</p>
           <p>이 사람은<br>판을 짜는 사람, 조용히 다 해 놓는 사람이며,<br>보람과 관계를 지키는 사람입니다.</p>
@@ -90,7 +92,11 @@
 
     <!-- 일정과 방식, 신청한 다음의 순서 -->
     <section class="wrap" id="info">
-      <h2>알아 두실 것</h2>
+      <div class="know">
+      <div>
+        <h2>알아 두실 것</h2>
+        <div id="campfire" role="img" aria-label="모닥불 둘레에 놓인 의자 네 개"></div>
+      </div>
       <dl class="facts">
         <dt>인원</dt><dd>네 명이 한 팀입니다. 모두 혼자 신청하고, 처음 만나는 사람끼리 팀이 됩니다.</dd>
         <dt>기간</dt><dd>21일 안에 여섯 번, 한 번에 60분에서 90분입니다. 사정이 생기면 팀마다 한 번, 7일을 늘릴 수 있습니다.</dd>
@@ -100,6 +106,7 @@
         <dt>비용</dt><dd data-cost></dd>
         <dt>도움</dt><dd>하다가 어려운 일이 생기면 운영진에게 바로 연락하실 수 있습니다.</dd>
       </dl>
+      </div>
       <h2 class="second">신청하면</h2>
       <ol class="path">
         <li><b>신청서</b><p>이름과 연락처, 가능한 시간대를 적습니다.</p></li>
@@ -125,6 +132,7 @@
 
   <footer class="wrap">
     <span>모닥모닥</span><a href="team.html">우리 팀 화면</a><a data-instagram href="#">인스타그램</a>
+    <span class="credit">제목 글꼴 출처: 한국기계연구원, kimm.re.kr</span>
   </footer>
 
   <!-- 늘 떠 있는 조작창: 위는 바로 가기, 아래는 팀 코드 입력과 신청 단추 -->
@@ -139,6 +147,7 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="campfire.js" defer></script>
   <script>renderHome();</script>
 </body>
 </html>

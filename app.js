@@ -55,10 +55,17 @@ function renderHome() {
       button.textContent = "신청 준비 중";
     }
   });
-  // 움직임을 줄이도록 설정한 사람에게는 영상을 멈춘 그림으로 보여 줍니다
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.querySelectorAll("video").forEach((video) => { video.autoplay = false; video.pause(); });
-  }
+  // 반복되는 영상을 멈추고 다시 트는 단추입니다. 움직임을 줄이도록 설정한 사람에게는 멈춘 채로 보여 줍니다
+  const videos = document.querySelectorAll("video");
+  const motion = document.getElementById("motion");
+  const play = (on) => {
+    videos.forEach((video) => { video.autoplay = on; if (on) video.play().catch(() => {}); else video.pause(); });
+    motion.setAttribute("aria-label", on ? "영상 멈추기" : "영상 재생");
+    motion.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${on ? "M3 2h3.5v12H3zM9.5 2H13v12H9.5z" : "M4 2l10 6-10 6z"}"/></svg>`;
+    motion.onclick = () => play(!on);
+  };
+  play(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  motion.hidden = false;
   // 떠 있는 조작창에서 지금 보고 있는 곳을 표시합니다
   const links = [...document.querySelectorAll(".dock nav a")];
   const mark = new IntersectionObserver((entries) => entries.forEach((entry) => {
