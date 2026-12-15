@@ -3,91 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>모닥모닥</title>
-  <meta name="description" content="광주에서 4명이 3주 동안 각자의 '나만의 기록'을 찾는 모임">
+  <title>모닥모닥, 21일의 도전</title>
+  <meta name="description" content="광주에서 처음 만난 네 사람이 21일 동안 여섯 번 만나, 게임을 하며 나만의 기록을 찾습니다.">
+  <!-- 브라우저 탭에 보이는 작은 아이콘 -->
+  <link rel="icon" href="logo.png">
+  <!-- 제목용 명조, 분필 느낌의 바탕체, 본문용 고딕을 구글 폰트에서 불러옵니다 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <!-- 맨 위: 이름과 메뉴 -->
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="index.html" data-site-name>모닥모닥</a>
-      <nav>
-        <a href="#apply">신청</a>
-        <a href="team.html">우리 팀</a>
-      </nav>
+<body class="home">
+  <!-- 첫 화면: 모닥불 그림 위에 이름과 신청 단추 -->
+  <div class="hero">
+    <header class="top wrap">
+      <a class="brand" href="index.html">모닥모닥</a>
+      <nav><a href="#six">여섯 번의 모임</a><a href="team.html">우리 팀</a></nav>
     </header>
-
-    <!-- 첫 화면 큰 제목 -->
-    <div class="hero">
-      <p class="eyebrow">광주 · 4명 · 3주 · 1기 모집 중</p>
-      <h1>기네스북에는 못 올라가도,<br>당신에게만 있는 기록이 있습니다</h1>
-      <p>AI가 많은 일을 대신하는 요즘, "나는 뭘 할 수 있는 사람이지?"라는 질문이 자주 떠오릅니다. 그 답을 바깥이 아니라 내가 지나온 경험에서 찾아봅니다. 네 사람이 3주 동안 서로의 기록을 찾아 주고 인증합니다.</p>
-      <a class="button" data-apply href="#">신청하기</a>
-      <span class="button-note"><span data-until></span>까지 받습니다</span>
+    <div class="hero-in wrap">
+      <p class="eyebrow">나다움을 찾는 시간</p>
+      <h1>네 사람,<br>21일의 도전</h1>
+      <p class="hero-text">광주에서 처음 만난 네 사람이 여섯 번 모입니다. 게임을 하다 보면 나만의 기록이 드러나고, 마지막 날 함께한 사람들이 그 기록을 인증합니다.</p>
+      <a class="button light" data-apply href="#">신청하기</a>
+      <p class="button-note"><span data-until></span>까지 받습니다</p>
     </div>
+  </div>
 
-    <!-- 누구에게 맞는지 -->
-    <section>
-      <h2>이런 분께 맞습니다</h2>
-      <ul>
-        <li>앞으로 뭘 해야 할지 막막한데, 혼자 생각하면 제자리인 분</li>
-        <li>내 경험이 별것 아닌 것 같아 자기소개가 늘 어려운 분</li>
-        <li>강의를 듣기보다 또래와 이야기하며 정리하고 싶은 분</li>
-      </ul>
+  <main>
+    <!-- 어떤 모임인지 -->
+    <section class="wrap intro">
+      <h2>기네스북에는 못 올라가도,<br>당신에게만 있는 기록이 있습니다</h2>
+      <p>“나는 뭘 할 수 있는 사람이지?” 혼자 생각하면 제자리입니다. 그래서 묻는 대신 함께 놀아 봅니다. 내가 고른 것, 내가 해 본 일, 남이 본 나를 카드로 모으면 답이 조금씩 보입니다.</p>
     </section>
 
-    <!-- 3주 동안 하는 일 -->
-    <section>
-      <h2>3주 동안 하는 일</h2>
-      <div class="steps">
-        <div class="step"><span class="label">1주차</span><h3>꺼내기</h3><p>지나온 경험을 펼쳐 놓고 서로 인터뷰합니다.</p></div>
-        <div class="step"><span class="label">2주차</span><h3>읽어내기</h3><p>경험에서 반복되는 나의 가치관과, AI가 대신할 수 없는 부분을 찾습니다.</p></div>
-        <div class="step"><span class="label">3주차</span><h3>기록하기</h3><p>'나만의 기록'을 한 문장으로 만들고 인증서를 주고받습니다.</p></div>
+    <!-- 여섯 번의 모임을 모두 공개합니다 -->
+    <section class="wrap" id="six">
+      <h2>여섯 번 동안 하는 일</h2>
+      <ol class="six">
+        <li><img src="images/s1.webp" alt="쌓인 장작과 성냥" width="1000" height="1000" loading="lazy"><h3><span>1</span>불 피우기</h3><p>자기소개는 하지 않습니다. 둘 중 하나 고르기, 거짓말 찾기, MBTI 맞히기로 서로를 알아봅니다.</p></li>
+        <li><img src="images/s2.webp" alt="사진이 담긴 나무 상자" width="1000" height="1000" loading="lazy"><h3><span>2</span>기록 발굴</h3><p>해 본 사람은 손을 듭니다. 나만 손을 들었다면, 그게 나의 희귀한 경험입니다.</p></li>
+        <li><img src="images/s3.webp" alt="나무 메달" width="1000" height="1000" loading="lazy"><h3><span>3</span>칭호 수여</h3><p>텔레파시와 추리 문제를 넷이 함께 풀고, 서로에게서 본 강점에 이름을 붙입니다.</p></li>
+        <li><img src="images/s4.webp" alt="경매 망치와 나무 코인" width="1000" height="1000" loading="lazy"><h3><span>4</span>가치 경매</h3><p>100코인으로 삶의 조각을 삽니다. 어디에 걸었는지 보면 무엇이 중요한지 압니다.</p></li>
+        <li><img src="images/s5.webp" alt="나무 이름패와 도장" width="1000" height="1000" loading="lazy"><h3><span>5</span>이름 짓기</h3><p>모은 카드를 펼쳐 놓고, 세 사람이 내 기록에 이름을 지어 줍니다.</p></li>
+        <li><img src="images/s6.webp" alt="장작에 기댄 인증서" width="1000" height="1000" loading="lazy"><h3><span>6</span>인증식</h3><p>카드가 한 장의 인증서가 됩니다. 그리고 다음 한 달의 도전을 정합니다.</p></li>
+      </ol>
+    </section>
+
+    <!-- 진행 방식: 화면과 기록장 -->
+    <section class="wrap how">
+      <div class="how-text">
+        <h2>진행은 화면이 하고,<br>남는 것은 책이 됩니다</h2>
+        <p>모이면 각자 휴대폰으로 팀 화면을 엽니다. 무엇을 할지, 누가 읽을지, 시간은 얼마나 남았는지 화면이 알려 줍니다. 준비해 올 것도, 잘해야 할 것도 없습니다.</p>
+        <p>첫날에는 링으로 묶은 기록장을 한 권씩 드립니다. 팀원이 적어 준 낱말과 칭호, 모임 사이의 짧은 일기가 모여 21일 뒤 네 사람의 글씨가 담긴 책이 됩니다.</p>
       </div>
-      <p class="note" style="margin-top:16px">마치면 나만의 기록 인증서 1장과 나를 소개하는 한 문장이 남습니다.</p>
+      <img src="images/h3.webp" alt="링으로 묶은 기록장을 건네는 나무 손" width="1000" height="1000" loading="lazy">
+    </section>
+
+    <!-- 마지막 날 받는 인증서의 예시 -->
+    <section class="cert-band">
+      <div class="wrap cert-in">
+        <div class="cert-sample" aria-label="기록 인증서 예시">
+          <p class="cert-title">기록 인증서</p>
+          <p class="cert-record">말없이 떡볶이 200인분을 만들어 본 사람</p>
+          <p>이 사람은<br>판을 짜는 사람, 조용히 다 해 놓는 사람이며,<br>보람과 관계를 지키는 사람입니다.</p>
+          <p class="cert-small">함께한 세 사람이 보고 인정했습니다</p>
+        </div>
+        <div>
+          <h2>마지막 날,<br>이런 인증서를 받습니다</h2>
+          <p>점수나 등수가 아닙니다. 21일을 함께 보낸 세 사람이 직접 보고 지어 준 이름입니다.</p>
+          <p class="quiet-text">인증서의 내용은 보여 드리기 위한 예시입니다.</p>
+        </div>
+      </div>
     </section>
 
     <!-- 일정과 방식 -->
-    <section>
-      <h2>일정과 방식</h2>
+    <section class="wrap">
+      <h2>알아 두실 것</h2>
       <dl class="facts">
-        <dt>인원</dt><dd>4명이 한 팀입니다. 모두 혼자 신청하고 처음 만납니다.</dd>
-        <dt>모임</dt><dd>주 2회, 한 번에 2시간, 3주 동안 6번</dd>
-        <dt>장소</dt><dd>광주. 팀이 정해지면 네 사람에게 가까운 곳으로 잡습니다.</dd>
-        <dt>시작</dt><dd>신청할 때 가능한 요일을 알려 주세요. 시간대가 맞는 4명이 모이면 그 팀이 출발합니다.</dd>
+        <dt>인원</dt><dd>네 명이 한 팀입니다. 모두 혼자 신청하고, 처음 만나는 사람끼리 팀이 됩니다.</dd>
+        <dt>기간</dt><dd>21일 안에 여섯 번, 한 번에 60분에서 90분입니다. 사정이 생기면 팀마다 한 번, 7일을 늘릴 수 있습니다.</dd>
+        <dt>시간</dt><dd>신청할 때 가능한 시간대를 받아 비슷한 분들로 팀을 짭니다. 정확한 요일과 시간은 네 사람이 정합니다.</dd>
+        <dt>첫날</dt><dd>여러 팀이 한 장소에 모여 함께 시작합니다. 운영진이 처음 10분을 안내하고, 그다음부터는 팀끼리 진행합니다.</dd>
+        <dt>장소</dt><dd>광주. 두 번째부터는 팀이 만나기 편한 곳으로 정합니다.</dd>
         <dt>비용</dt><dd data-cost></dd>
+        <dt>도움</dt><dd>하다가 어려운 일이 생기면 운영진에게 바로 연락하실 수 있습니다.</dd>
       </dl>
     </section>
 
-    <!-- 약속 -->
-    <section>
-      <h2>약속</h2>
-      <ul>
-        <li>네 명이라 한 사람의 자리가 큽니다. 6번 모두 올 수 있는 분만 신청해 주세요.</li>
-        <li>모임에서 들은 이야기는 밖으로 가져가지 않습니다.</li>
-        <li>이 모임은 심리 상담이나 치료가 아닙니다. 또래끼리 경험을 정리하는 자리입니다.</li>
-      </ul>
+    <!-- 신청하면 어떻게 되는지 -->
+    <section class="wrap">
+      <h2>신청하면</h2>
+      <ol class="path">
+        <li><b>신청서</b><p>이름과 연락처, 가능한 시간대를 적습니다.</p></li>
+        <li><b>사전 만남</b><p>운영진과 광주에서 짧게 만나 이야기를 나눕니다. 자격 조건은 없습니다.</p></li>
+        <li><b>팀 구성</b><p>시간대가 맞는 네 사람으로 팀을 짜고 코드를 보내 드립니다.</p></li>
+        <li><b>여는 날</b><p>기록장을 받고 첫 번째 모임을 시작합니다.</p></li>
+      </ol>
     </section>
 
-    <!-- 만든 사람 -->
-    <section>
-      <h2>만든 사람</h2>
-      <p>10여 년 전 자취생 커뮤니티 '모닥모닥'을 운영하며 각자 만든 음식을 나누는 모임을 열었고, 광주 청년 각자의 고유한 능력을 찾아 인증서를 드리는 '광주기네스북'을 기획했습니다. 이번 1기는 그 작업을 지금 시대에 맞게 다시 시작하는 첫 기수입니다.</p>
+    <!-- 지난 활동 -->
+    <section class="wrap past">
+      <h2>이어 온 이야기</h2>
+      <p>10여 년 전 자취생 커뮤니티 ‘모닥모닥’은 각자 만든 음식을 나누는 모임을 열었습니다. ‘광주기네스북’은 광주 청년 각자의 고유한 능력을 찾아 인증서를 드렸습니다. 21일의 도전은 그 두 가지를 이어 만든 새 모임입니다.</p>
     </section>
 
     <!-- 신청 -->
-    <section class="closing" id="apply">
-      <h2>당신의 기록을 같이 찾습니다</h2>
+    <section class="closing wrap" id="apply">
+      <h2>빈 의자가 하나 있습니다</h2>
       <a class="button" data-apply href="#">신청하기</a>
-      <span class="button-note">신청 후 3일 안에 연락드립니다</span>
+      <p class="button-note">신청 후 3일 안에 만날 날짜를 연락드립니다</p>
     </section>
+  </main>
 
-    <footer>
-      이미 팀이 정해졌다면 <a href="team.html">우리 팀 화면</a>으로 들어가세요.
-      <a data-instagram href="#" style="margin-left:12px">인스타그램</a>
-    </footer>
-  </div>
+  <footer class="wrap">
+    <span>모닥모닥</span><a href="team.html">우리 팀 화면</a><a data-instagram href="#">인스타그램</a>
+  </footer>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

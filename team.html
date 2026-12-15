@@ -3,35 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>우리 팀</title>
+  <title>우리 팀 · 모닥모닥</title>
   <!-- 팀 화면은 검색에 나오지 않게 합니다 -->
   <meta name="robots" content="noindex">
+  <!-- 브라우저 탭에 보이는 작은 아이콘 -->
+  <link rel="icon" href="logo.png">
+  <!-- 제목용 명조, 분필 느낌의 바탕체, 본문용 고딕을 구글 폰트에서 불러옵니다 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="index.html" data-site-name>모닥모닥</a>
-      <nav><a href="index.html">소개</a></nav>
-    </header>
+<body class="team">
+  <header class="top wrap">
+    <a class="brand" href="index.html">모닥모닥</a>
+    <nav><a href="index.html">소개</a></nav>
+  </header>
 
-    <!-- 팀 코드를 입력하는 화면 -->
+  <main class="wrap">
+    <!-- 팀 코드와 개인 코드를 입력하는 화면 -->
     <div class="enter" id="team-enter">
       <h1>우리 팀 화면</h1>
-      <p class="note">운영자에게 받은 팀 코드를 입력하세요. 모임 날짜에 맞춰 회차 안내가 하나씩 열립니다.</p>
+      <p>운영진에게 받은 코드를 입력하세요. 기록장 3쪽에도 적어 두면 편합니다.</p>
       <form id="team-form">
-        <input id="team-code" type="text" placeholder="팀 코드" autocomplete="off" aria-label="팀 코드" required>
-        <button class="button" type="submit">들어가기</button>
+        <label class="field"><span>팀 코드</span><input id="team-code" type="text" autocomplete="off" autocapitalize="characters" required></label>
+        <label class="field"><span id="second-label">개인 코드</span><input id="team-second" type="text" autocomplete="off" required></label>
+        <button class="button wide" type="submit">들어가기</button>
       </form>
       <p class="error" id="team-error" role="alert"></p>
     </div>
 
-    <!-- 팀을 찾으면 여기에 회차 목록이 그려집니다 -->
+    <!-- 들어온 뒤의 화면(카드 모음, 회차 진행, 인증서)이 여기에 그려집니다 -->
     <div id="team-view" hidden></div>
-  </div>
+  </main>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="play.js"></script>
+  <script src="certificate.js"></script>
   <script>renderTeamPage();</script>
 </body>
 </html>

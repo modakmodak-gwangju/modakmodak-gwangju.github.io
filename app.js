@@ -1,7 +1,12 @@
 // ============================================================
-// 사이트의 동작을 담당하는 코드입니다.
-// 내용(이름, 팀, 회차)은 data.js 에 있고, 이 파일은 그것을 화면에 그립니다.
+// 사이트의 공통 동작입니다: 날짜 계산, 저장, 첫 화면, 팀에 들어오기, 여섯 번의 목록.
+// 내용은 data.js, 회차를 진행하는 화면은 play.js, 인증서는 certificate.js 에 있습니다.
 // ============================================================
+
+// 지금 들어와 있는 참가자: 팀, 이름, 회차별로 남긴 것(answers), 마친 회차(done), 인증서 승인 여부, 진행 위치(play)
+let current = null;
+
+// ---------- 날짜 ----------
 
 // 오늘 날짜를 한국 시간 기준 "2026-12-05" 같은 글자로 돌려줍니다
 function todayKST() {
@@ -12,43 +17,34 @@ function todayKST() {
 function formatDate(dateText) {
   const [year, month, day] = dateText.split("-").map(Number);
   const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
-  // 요일만 구하면 되므로 시간대 영향을 받지 않게 UTC 기준으로 계산합니다
-  const weekday = weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-  return `${month}월 ${day}일(${weekday})`;
+  return `${month}월 ${day}일(${weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]})`;
 }
 
-// 그 날짜의 회차가 열렸는지 알려 줍니다 (오늘이 그 날짜이거나 지났으면 열림)
-function isOpen(dateText) {
-  return dateText <= todayKST();
+// 날짜에 며칠을 더한 날짜를 "2026-12-31" 꼴로 돌려줍니다
+function addDays(dateText, days) {
+  const [year, month, day] = dateText.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
-// 입력한 팀 코드에 해당하는 팀을 찾습니다. 대소문자와 앞뒤 빈칸은 무시합니다
-function findTeam(code) {
-  const cleaned = String(code || "").trim().toUpperCase();
-  return TEAMS.find((team) => team.code.toUpperCase() === cleaned) || null;
+// 두 날짜 사이가 며칠인지 셉니다 (뒤 날짜 - 앞 날짜)
+function daysBetween(fromText, toText) {
+  return Math.round((Date.parse(toText) - Date.parse(fromText)) / 86400000);
 }
+
+// ---------- 공통 ----------
 
 // 글자를 화면에 안전하게 넣기 위해 특수 문자를 바꿉니다
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
-// 모든 화면에 공통으로 들어가는 이름과 링크를 채웁니다
-function fillCommon() {
-  document.querySelectorAll("[data-site-name]").forEach((el) => (el.textContent = SITE.name));
-  const insta = document.querySelector("[data-instagram]");
-  if (insta) {
-    if (SITE.instagramUrl) insta.href = SITE.instagramUrl;
-    else insta.hidden = true;
-  }
-}
-
-// 첫 화면: 신청 버튼, 마감일, 비용 안내를 채웁니다
+// 첫 화면: 신청 버튼, 마감일, 비용, 인스타그램 링크를 채웁니다
 function renderHome() {
-  fillCommon();
-  document.title = `${SITE.name} | ${SITE.region} 4인 3주 모임`;
   document.querySelector("[data-cost]").textContent = SITE.costText;
-  document.querySelector("[data-until]").textContent = formatDate(SITE.recruitUntil);
+  document.querySelectorAll("[data-until]").forEach((el) => (el.textContent = formatDate(SITE.recruitUntil)));
+  const insta = document.querySelector("[data-instagram]");
+  if (SITE.instagramUrl) insta.href = SITE.instagramUrl;
+  else insta.hidden = true;
   document.querySelectorAll("[data-apply]").forEach((button) => {
     if (SITE.applyUrl) {
       button.href = SITE.applyUrl;
@@ -61,98 +57,199 @@ function renderHome() {
   });
 }
 
-// 회차 하나를 카드 모양의 HTML 로 만듭니다. 안 열린 회차는 날짜만 보여 줍니다
-function sessionCard(session, index, dateText) {
-  const number = index + 1;
-  if (!isOpen(dateText)) {
-    return `<div class="session locked">
-      <div class="session-head"><span class="num">${number}회</span><span class="title">${escapeHtml(session.title)}</span></div>
-      <p class="lock-note">${formatDate(dateText)}에 열립니다</p>
-    </div>`;
-  }
-  const list = (items) => items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-  return `<details class="session open-session">
-    <summary><span class="num">${number}회</span><span class="title">${escapeHtml(session.title)}</span><span class="date">${formatDate(dateText)}</span></summary>
-    <div class="session-body">
-      <p class="week">${escapeHtml(session.week)}</p>
-      <p>${escapeHtml(session.summary)}</p>
-      <h4>모임에서 하는 일</h4><ul>${list(session.todo)}</ul>
-      <h4>준비물</h4><ul>${list(session.bring)}</ul>
-      <h4>미리 생각해 볼 질문</h4><p class="question">${escapeHtml(session.question)}</p>
-      <h4>모임이 끝난 뒤</h4><p>${escapeHtml(session.after)}</p>
-    </div>
-  </details>`;
+// ---------- 저장 ----------
+
+// 구글 저장 프로그램에 연결되어 있는지 알려 줍니다 (주소가 비어 있으면 시험 모드)
+function hasBackend() {
+  return Boolean(SITE.backendUrl);
 }
 
-// 팀 화면: 팀 정보와 6회차 카드를 그립니다
-function showTeam(team) {
-  const opened = team.dates.filter(isOpen).length;
-  document.querySelector("#team-enter").hidden = true;
-  const view = document.querySelector("#team-view");
-  view.hidden = false;
-  view.innerHTML = `
-    <h1>${escapeHtml(team.name)}</h1>
-    <p class="team-meta">${escapeHtml(team.time)} · ${escapeHtml(team.place)}</p>
-    <p class="team-progress">6회 중 ${opened}회가 열려 있습니다. 각 회차는 모임 날 0시에 열립니다.</p>
-    <div class="sessions">${SESSIONS.map((session, i) => sessionCard(session, i, team.dates[i])).join("")}</div>
-    <button type="button" class="link-button" id="team-leave">다른 팀 코드로 들어가기</button>`;
-  document.querySelector("#team-leave").addEventListener("click", leaveTeam);
+// 구글 저장 프로그램에 요청을 보내고 답을 받습니다. 실패하면 오류를 냅니다
+async function callBackend(action, payload) {
+  const response = await fetch(SITE.backendUrl, {
+    method: "POST",
+    // 브라우저가 사전 확인 요청을 보내지 않도록 단순한 글자 형식으로 보냅니다
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  const result = await response.json();
+  if (!result.ok) throw new Error(result.message || "요청을 처리하지 못했습니다.");
+  return result;
 }
 
-// 팀 코드를 이 기기에 기억해 둡니다. 저장이 막힌 브라우저에서도 멈추지 않게 합니다
-function rememberCode(code) {
+// 이 휴대폰에 내용을 보관할 때 쓰는 이름을 만듭니다 (팀과 사람마다 따로)
+function cacheKey(teamCode, personKey) {
+  return `modak21:${teamCode}:${personKey}`;
+}
+
+// 이 휴대폰에 보관해 둔 내용을 읽습니다. 없거나 읽을 수 없으면 null 을 돌려줍니다
+function loadCache(teamCode, personKey) {
   try {
-    localStorage.setItem("teamCode", code);
+    return JSON.parse(localStorage.getItem(cacheKey(teamCode, personKey)));
   } catch (error) {
-    // 저장이 안 되면 다음에 코드를 다시 입력하면 됩니다
+    return null;
   }
 }
 
-// 기억해 둔 팀 코드를 읽습니다. 없거나 읽을 수 없으면 빈 글자를 돌려줍니다
-function recallCode() {
+// 지금 참가자의 내용을 이 휴대폰에 보관합니다. 저장이 막힌 브라우저에서도 멈추지 않게 합니다
+function saveCache() {
   try {
-    return localStorage.getItem("teamCode") || "";
+    const { team, personKey, answers, done, play } = current;
+    localStorage.setItem(cacheKey(team.code, personKey), JSON.stringify({ answers, done, play }));
+    localStorage.setItem("modak21:last", JSON.stringify({ team: team.code, key: personKey }));
   } catch (error) {
-    return "";
+    // 보관하지 못해도 화면은 계속 쓸 수 있습니다
   }
 }
 
-// 팀 화면에서 나와 코드 입력 화면으로 돌아갑니다
+// 한 회차를 마칩니다. 구글에 연결되어 있으면 남긴 카드를 보내고, 성공했을 때만 완료로 표시합니다
+async function completeSession(number) {
+  const answers = current.answers[number] || {};
+  if (hasBackend()) {
+    const labels = Object.fromEntries(Object.keys(answers).map((key) => [key, LABELS[key] || key]));
+    await callBackend("complete", { team: current.team.code, pin: current.personKey, session: number, answers, labels });
+  }
+  if (!current.done[number]) current.done[number] = { at: todayKST() };
+  saveCache();
+}
+
+// ---------- 들어오기 ----------
+
+// 팀 코드와 개인 코드(시험 모드에서는 이름)로 들어옵니다. 성공하면 current 를 채웁니다
+async function enterTeam(teamCode, second) {
+  const code = String(teamCode || "").trim().toUpperCase();
+  const value = String(second || "").trim();
+  const saved = loadCache(code, value) || {};
+  if (hasBackend()) {
+    // 구글 시트의 '참가자' 탭에 등록된 코드인지 확인하고, 저장된 내용을 받아 옵니다
+    const result = await callBackend("login", { team: code, pin: value });
+    // 아직 마치지 않은 회차에서 고른 것은 이 휴대폰에만 있으므로, 받은 내용과 합칩니다
+    const answers = { ...(saved.answers || {}), ...(result.answers || {}) };
+    current = { team: { code, name: result.teamName, start: result.start }, personKey: value, name: result.name,
+      answers, done: result.done || {}, approved: Boolean(result.approved), play: saved.play || {} };
+  } else {
+    const team = TEAMS.find((item) => item.code.toUpperCase() === code);
+    if (!team) throw new Error("팀 코드를 찾을 수 없습니다. 운영진에게 받은 코드를 다시 확인해 주세요.");
+    if (!value) throw new Error("이름을 적어 주세요.");
+    current = { team, personKey: value, name: value, answers: saved.answers || {}, done: saved.done || {}, approved: true, play: saved.play || {} };
+  }
+  saveCache();
+}
+
+// 들어온 상태를 지우고 코드 입력 화면으로 돌아갑니다
 function leaveTeam() {
   try {
-    localStorage.removeItem("teamCode");
+    localStorage.removeItem("modak21:last");
   } catch (error) {
     // 지울 것이 없으면 그대로 진행합니다
   }
+  current = null;
   document.querySelector("#team-view").hidden = true;
   document.querySelector("#team-enter").hidden = false;
-  document.querySelector("#team-code").value = "";
 }
 
-// 코드 입력 폼을 제출했을 때: 팀을 찾으면 보여 주고, 없으면 안내 문구를 띄웁니다
-function onCodeSubmit(event) {
-  event.preventDefault();
-  const code = document.querySelector("#team-code").value;
-  const team = findTeam(code);
-  const message = document.querySelector("#team-error");
-  if (!team) {
-    message.textContent = "팀 코드를 찾을 수 없습니다. 운영자에게 받은 코드를 다시 확인해 주세요.";
-    return;
+// ---------- 여섯 번의 목록 ----------
+
+// 회차의 상태를 알려 줍니다: "done"(마침), "open"(할 수 있음), "locked"(아직 못 함)
+function sessionStatus(number) {
+  if (current.done[number]) return "done";
+  if (todayKST() < current.team.start) return "locked";
+  return number === 1 || current.done[number - 1] ? "open" : "locked";
+}
+
+// 팀 이름 아래에 보이는 기간 안내를 만듭니다
+function periodText() {
+  const { start } = current.team;
+  const last = addDays(start, SITE.periodDays - 1);
+  const today = todayKST();
+  if (today < start) return `${formatDate(start)}에 시작합니다`;
+  if (current.done[SESSIONS.length]) return "여섯 번을 모두 마쳤습니다";
+  const day = daysBetween(start, today) + 1;
+  if (day <= SITE.periodDays) return `21일 중 ${day}일째 · ${formatDate(last)}까지`;
+  const extended = addDays(last, SITE.extendDays);
+  return today <= extended ? `7일 연장권을 쓰면 ${formatDate(extended)}까지` : "기간이 지났습니다. 불지기가 운영진에게 알려 주세요";
+}
+
+// 팀의 첫 화면을 그립니다: 여섯 칸의 카드 모음. 마친 회차에는 얻은 카드가 보입니다
+function renderDashboard() {
+  const cells = SESSIONS.map((session, index) => {
+    const number = index + 1;
+    const status = sessionStatus(number);
+    const answers = current.answers[number] || {};
+    const got = session.cards.map((key) => answers[key]).filter(Boolean);
+    const started = (current.play[number] || {}).at > 0;
+    const note = status === "done" ? got.map(escapeHtml).join("<br>") || session.card
+      : status === "open" ? (started ? "이어서 하기" : "시작하기")
+      : number === 1 ? "팀 시작일에 열립니다" : `${number - 1}회를 마치면 열립니다`;
+    const tag = status === "locked" ? "div" : "button";
+    return `<${tag} class="slot ${status}" ${status === "locked" ? "" : `type="button" data-open="${number}"`}>
+      <img src="images/s${number}.webp" alt="" width="1000" height="1000">
+      <span class="slot-text"><span class="slot-no">${number}회</span><span class="slot-name">${session.name}</span><span class="slot-note">${note}</span></span></${tag}>`;
+  }).join("");
+
+  let certificate = "";
+  if (current.done[SESSIONS.length]) {
+    certificate = current.approved ? `<button type="button" class="button" id="open-certificate">기록 인증서 보기</button>`
+      : `<p class="notice">운영진이 기록을 확인하면 인증서가 열립니다.</p>`;
   }
-  message.textContent = "";
-  rememberCode(team.code);
-  showTeam(team);
+
+  document.body.classList.remove("playing");
+  const view = document.querySelector("#team-view");
+  view.innerHTML = `<div class="team-head"><div><h1>${escapeHtml(current.team.name)}</h1><p>${escapeHtml(current.name)} 님 · ${periodText()}</p></div>${certificate}</div>
+    <div class="slots">${cells}</div>
+    ${hasBackend() ? "" : `<p class="notice">시험 모드입니다. 남긴 내용은 이 휴대폰에만 저장됩니다.</p>`}
+    <button type="button" class="text-button" id="team-leave">다른 코드로 들어가기</button>`;
+  view.querySelectorAll("[data-open]").forEach((cell) => cell.addEventListener("click", () => startPlay(Number(cell.dataset.open))));
+  view.querySelector("#team-leave").addEventListener("click", leaveTeam);
+  const open = view.querySelector("#open-certificate");
+  if (open) open.addEventListener("click", renderCertificate);
+  window.scrollTo(0, 0);
 }
 
-// 팀 화면 시작: 주소의 ?team=코드 나 기억해 둔 코드가 있으면 바로 들어갑니다
-function renderTeamPage() {
-  fillCommon();
-  document.title = `우리 팀 | ${SITE.name}`;
-  document.querySelector("#team-form").addEventListener("submit", onCodeSubmit);
+// ---------- 팀 화면 시작 ----------
+
+// 코드로 들어와 여섯 칸의 목록을 보여 줍니다
+async function openTeam(code, second) {
+  await enterTeam(code, second);
+  document.querySelector("#team-enter").hidden = true;
+  document.querySelector("#team-view").hidden = false;
+  renderDashboard();
+}
+
+// 들어가기 버튼을 눌렀을 때: 성공하면 팀 화면을, 실패하면 안내 문구를 보여 줍니다
+async function onEnterSubmit(event) {
+  event.preventDefault();
+  const message = document.querySelector("#team-error");
+  const button = document.querySelector("#team-form button");
+  message.textContent = "";
+  button.disabled = true;
+  button.textContent = "여는 중…";
+  try {
+    await openTeam(document.querySelector("#team-code").value, document.querySelector("#team-second").value);
+  } catch (error) {
+    message.textContent = error instanceof TypeError ? "인터넷 연결을 확인하고 다시 눌러 주세요." : error.message;
+  }
+  button.disabled = false;
+  button.textContent = "들어가기";
+}
+
+// 팀 화면 시작: 주소의 팀 코드를 채우고, 지난번에 들어온 기록이 있으면 바로 들어갑니다
+async function renderTeamPage() {
+  if (!hasBackend()) document.querySelector("#second-label").textContent = "이름 (시험 모드)";
+  document.querySelector("#team-form").addEventListener("submit", onEnterSubmit);
   const fromAddress = new URLSearchParams(location.search).get("team");
-  const team = findTeam(fromAddress || recallCode());
-  if (team) {
-    rememberCode(team.code);
-    showTeam(team);
+  if (fromAddress) document.querySelector("#team-code").value = fromAddress;
+  let last = null;
+  try {
+    last = JSON.parse(localStorage.getItem("modak21:last"));
+  } catch (error) {
+    last = null;
+  }
+  if (last && (!fromAddress || fromAddress.toUpperCase() === last.team)) {
+    try {
+      await openTeam(last.team, last.key);
+    } catch (error) {
+      // 자동으로 들어가지 못하면 코드 입력 화면을 그대로 둡니다
+    }
   }
 }
