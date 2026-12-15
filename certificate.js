@@ -53,11 +53,11 @@ function certificateTexts() {
 async function drawCertificate(canvas) {
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height, center = W / 2;
-  const serif = '"Noto Serif KR", serif', batang = '"Gowun Batang", "Noto Serif KR", serif';
+  const serif = 'Hahmlet, serif', batang = 'Hahmlet, "Pretendard Variable", serif';
   const text = certificateTexts();
   // 글꼴은 글자 묶음별로 나뉘어 내려옵니다. 인증서에 쓰일 글자를 모두 받은 뒤에 그려야 글자 모양이 고릅니다
   const all = `기록 인증서 님 이 사람은 넷 중 유일하게 함께한 세 사람이 보고 인정했습니다 년월일부터까지 ✦·,.“”0123456789${SITE.name}${SITE.program}${current.name}${current.team.name}${text.record}${text.strength}${text.value}${text.rares.join("")}`;
-  await Promise.all([document.fonts.load(`900 60px ${serif}`, all), document.fonts.load(`700 30px ${batang}`, all)]);
+  await Promise.all([document.fonts.load(`700 60px ${serif}`, all), document.fonts.load(`400 30px ${batang}`, all)]);
   const logo = await loadImage("logo.png");
 
   // 종이 바탕과 두 겹 테두리
@@ -72,7 +72,7 @@ async function drawCertificate(canvas) {
 
   // 한 줄(또는 여러 줄)을 정한 글꼴과 색으로 그리는 도우미
   const write = (value, y, { size = 34, font = batang, color = "#2b2d31", gap = 1.6, width = W - 260 } = {}) => {
-    ctx.font = `${font === serif ? 900 : 700} ${size}px ${font}`;
+    ctx.font = `${font === serif ? 700 : 400} ${size}px ${font}`;
     ctx.fillStyle = color;
     return drawWrapped(ctx, value, center, y, width, size * gap);
   };

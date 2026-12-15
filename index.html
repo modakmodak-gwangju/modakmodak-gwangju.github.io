@@ -2,80 +2,94 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>모닥모닥, 21일의 도전</title>
   <meta name="description" content="광주에서 처음 만난 네 사람이 21일 동안 여섯 번 만나, 게임을 하며 나만의 기록을 찾습니다.">
+  <meta name="theme-color" content="#130804">
   <!-- 브라우저 탭에 보이는 작은 아이콘 -->
   <link rel="icon" href="logo.png">
-  <!-- 제목용 명조, 분필 느낌의 바탕체, 본문용 고딕을 구글 폰트에서 불러옵니다 -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- 제목 글꼴(Paperlogy)은 fonts 폴더에서, 본문(Pretendard)과 인증서 글꼴(Hahmlet)은 바깥에서 불러옵니다 -->
+  <link rel="preload" href="fonts/Paperlogy-7Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="home">
-  <!-- 첫 화면: 모닥불 그림 위에 이름과 신청 단추 -->
-  <div class="hero">
-    <header class="top wrap">
-      <a class="brand" href="index.html">모닥모닥</a>
-      <nav><a href="#six">여섯 번의 모임</a><a href="team.html">우리 팀</a></nav>
-    </header>
-    <div class="hero-in wrap">
-      <p class="eyebrow">나다움을 찾는 시간</p>
-      <h1>네 사람,<br>21일의 도전</h1>
-      <p class="hero-text">광주에서 처음 만난 네 사람이 여섯 번 모입니다. 게임을 하다 보면 나만의 기록이 드러나고, 마지막 날 함께한 사람들이 그 기록을 인증합니다.</p>
-      <a class="button light" data-apply href="#">신청하기</a>
-      <p class="button-note"><span data-until></span>까지 받습니다</p>
-    </div>
-  </div>
+  <header class="top">
+    <a class="brand" href="index.html">모닥모닥</a>
+    <span class="until"><span data-until></span>까지 신청받습니다</span>
+  </header>
 
   <main>
-    <!-- 어떤 모임인지 -->
-    <section class="wrap intro">
-      <h2>기네스북에는 못 올라가도,<br>당신에게만 있는 기록이 있습니다</h2>
-      <p>“나는 뭘 할 수 있는 사람이지?” 혼자 생각하면 제자리입니다. 그래서 묻는 대신 함께 놀아 봅니다. 내가 고른 것, 내가 해 본 일, 남이 본 나를 카드로 모으면 답이 조금씩 보입니다.</p>
-    </section>
+    <!-- 기록의 벽: 모닥불 영상과, 모임에서 나올 법한 경험들을 벽처럼 채웁니다 -->
+    <div class="wall" id="wall">
+      <div class="tile hero">
+        <video autoplay muted loop playsinline poster="images/hero.webp" aria-hidden="true">
+          <source media="(max-width: 719px)" src="images/hero-m.mp4" type="video/mp4">
+          <source src="images/hero.mp4" type="video/mp4">
+        </video>
+        <div class="hero-in">
+          <h1>네 사람,<br>21일의 도전</h1>
+          <p>광주에서 처음 만난 네 사람이 여섯 번 모여 게임을 합니다. 마지막 날, 함께한 사람들이 나만의 기록을 인증해 줍니다.</p>
+        </div>
+      </div>
+      <figure class="tile t-r1"><video autoplay muted loop playsinline poster="images/r1.webp" aria-hidden="true"><source src="images/r1.mp4" type="video/mp4"></video><figcaption>떡볶이 200인분을 만들어 봤다</figcaption></figure>
+      <figure class="tile t-r8"><img src="images/r8.webp" alt="" width="1000" height="1000"><figcaption>스티커든 영수증이든 무언가를 모은다</figcaption></figure>
+      <figure class="tile t-r5"><img src="images/r5.webp" alt="" width="1000" height="1250"><figcaption>올해 손편지를 써 봤다</figcaption></figure>
+      <figure class="tile t-r4"><img src="images/r4.webp" alt="" width="1000" height="1000" loading="lazy"><figcaption>고장 난 물건을 직접 고쳐 써 봤다</figcaption></figure>
+      <figure class="tile t-r6"><img src="images/r6.webp" alt="" width="1000" height="1333"><figcaption>혼자 고깃집에서 고기를 구워 먹어 봤다</figcaption></figure>
+      <figure class="tile t-r7"><img src="images/r7.webp" alt="" width="1000" height="1333" loading="lazy"><figcaption>식물을 3년 넘게 키웠다</figcaption></figure>
+      <figure class="tile t-r10"><img src="images/r10.webp" alt="" width="1000" height="1333" loading="lazy"><figcaption>사람들 앞 무대에 서 봤다</figcaption></figure>
+      <figure class="tile t-r2"><img src="images/r2.webp" alt="" width="1000" height="1250" loading="lazy"><figcaption>같은 영화를 극장에서 세 번 봤다</figcaption></figure>
+      <figure class="tile t-r9"><img src="images/r9.webp" alt="" width="1000" height="1250" loading="lazy"><figcaption>무언가를 100일 넘게 매일 해 봤다</figcaption></figure>
+      <figure class="tile t-r3"><img src="images/r3.webp" alt="" width="1400" height="1050" loading="lazy"><figcaption>밤새 걸어 봤다</figcaption></figure>
+      <div class="tile statement">
+        <h2>기네스북에는 못 올라가도,<br>당신에게만 있는<br>기록이 있습니다</h2>
+        <p>벽에 걸린 것은 모임에서 나올 법한 경험들입니다. 몇 개나 해 보셨나요? “나는 뭘 할 수 있는 사람이지?” 혼자 묻는 대신 함께 놀다 보면, 남들에게는 없는 하나가 드러납니다.</p>
+      </div>
+    </div>
 
     <!-- 여섯 번의 모임을 모두 공개합니다 -->
     <section class="wrap" id="six">
-      <h2>여섯 번 동안 하는 일</h2>
+      <h2>여섯 번 동안<br>하는 일</h2>
       <ol class="six">
-        <li><img src="images/s1.webp" alt="쌓인 장작과 성냥" width="1000" height="1000" loading="lazy"><h3><span>1</span>불 피우기</h3><p>자기소개는 하지 않습니다. 둘 중 하나 고르기, 거짓말 찾기, MBTI 맞히기로 서로를 알아봅니다.</p></li>
-        <li><img src="images/s2.webp" alt="사진이 담긴 나무 상자" width="1000" height="1000" loading="lazy"><h3><span>2</span>기록 발굴</h3><p>해 본 사람은 손을 듭니다. 나만 손을 들었다면, 그게 나의 희귀한 경험입니다.</p></li>
-        <li><img src="images/s3.webp" alt="나무 메달" width="1000" height="1000" loading="lazy"><h3><span>3</span>칭호 수여</h3><p>텔레파시와 추리 문제를 넷이 함께 풀고, 서로에게서 본 강점에 이름을 붙입니다.</p></li>
-        <li><img src="images/s4.webp" alt="경매 망치와 나무 코인" width="1000" height="1000" loading="lazy"><h3><span>4</span>가치 경매</h3><p>100코인으로 삶의 조각을 삽니다. 어디에 걸었는지 보면 무엇이 중요한지 압니다.</p></li>
-        <li><img src="images/s5.webp" alt="나무 이름패와 도장" width="1000" height="1000" loading="lazy"><h3><span>5</span>이름 짓기</h3><p>모은 카드를 펼쳐 놓고, 세 사람이 내 기록에 이름을 지어 줍니다.</p></li>
-        <li><img src="images/s6.webp" alt="장작에 기댄 인증서" width="1000" height="1000" loading="lazy"><h3><span>6</span>인증식</h3><p>카드가 한 장의 인증서가 됩니다. 그리고 다음 한 달의 도전을 정합니다.</p></li>
+        <li><img src="images/s1.webp" alt="장작과 작은 불꽃, 성냥 한 개비" width="1000" height="1250" loading="lazy"><h3><span>1</span>불 피우기</h3><p>자기소개는 하지 않습니다. 둘 중 하나 고르기, 거짓말 찾기, MBTI 맞히기로 서로를 알아봅니다.</p></li>
+        <li><img src="images/s2.webp" alt="사진이 담긴 나무 상자" width="1000" height="1250" loading="lazy"><h3><span>2</span>기록 발굴</h3><p>해 본 사람은 손을 듭니다. 나만 손을 들었다면, 그게 나의 희귀한 경험입니다.</p></li>
+        <li><img src="images/s3.webp" alt="리본이 달린 나무 메달" width="1000" height="1250" loading="lazy"><h3><span>3</span>칭호 수여</h3><p>텔레파시와 추리 문제를 넷이 함께 풀고, 서로에게서 본 강점에 이름을 붙입니다.</p></li>
+        <li><img src="images/s4.webp" alt="경매 망치와 나무 코인" width="1000" height="1250" loading="lazy"><h3><span>4</span>가치 경매</h3><p>100코인으로 삶의 조각을 삽니다. 어디에 걸었는지 보면 무엇이 중요한지 압니다.</p></li>
+        <li><img src="images/s5.webp" alt="나무 이름패와 도장" width="1000" height="1250" loading="lazy"><h3><span>5</span>이름 짓기</h3><p>모은 카드를 펼쳐 놓고, 세 사람이 내 기록에 이름을 지어 줍니다.</p></li>
+        <li><img src="images/s6.webp" alt="장작에 기댄 인증서" width="1000" height="1250" loading="lazy"><h3><span>6</span>인증식</h3><p>카드가 한 장의 인증서가 됩니다. 그리고 다음 한 달의 도전을 정합니다.</p></li>
       </ol>
     </section>
 
-    <!-- 진행 방식: 화면과 기록장 -->
-    <section class="wrap how">
-      <div class="how-text">
-        <h2>진행은 화면이 하고,<br>남는 것은 책이 됩니다</h2>
-        <p>모이면 각자 휴대폰으로 팀 화면을 엽니다. 무엇을 할지, 누가 읽을지, 시간은 얼마나 남았는지 화면이 알려 줍니다. 준비해 올 것도, 잘해야 할 것도 없습니다.</p>
-        <p>첫날에는 링으로 묶은 기록장을 한 권씩 드립니다. 팀원이 적어 준 낱말과 칭호, 모임 사이의 짧은 일기가 모여 21일 뒤 네 사람의 글씨가 담긴 책이 됩니다.</p>
+    <!-- 진행 방식과 남는 것: 화면, 기록장, 인증서 -->
+    <section class="wrap" id="keep">
+      <div class="how">
+        <img src="images/h3.webp" alt="링으로 묶은 기록장을 펼쳐 든 나무 손" width="1400" height="1050" loading="lazy">
+        <div>
+          <h2>진행은 화면이 하고,<br>남는 것은 책이 됩니다</h2>
+          <p>모이면 각자 휴대폰으로 팀 화면을 엽니다. 무엇을 할지, 누가 읽을지, 시간은 얼마나 남았는지 화면이 알려 줍니다. 준비해 올 것도, 잘해야 할 것도 없습니다.</p>
+          <p>첫날에는 링으로 묶은 기록장을 한 권씩 드립니다. 팀원이 적어 준 낱말과 칭호, 모임 사이의 짧은 일기가 모여 21일 뒤 네 사람의 글씨가 담긴 책이 됩니다.</p>
+        </div>
       </div>
-      <img src="images/h3.webp" alt="링으로 묶은 기록장을 건네는 나무 손" width="1000" height="1000" loading="lazy">
-    </section>
-
-    <!-- 마지막 날 받는 인증서의 예시 -->
-    <section class="cert-band">
-      <div class="wrap cert-in">
+      <!-- 마지막 날 받는 인증서의 예시 -->
+      <div class="cert">
+        <div>
+          <h2>마지막 날,<br>이런 인증서를<br>받습니다</h2>
+          <p>점수나 등수가 아닙니다. 21일을 함께 보낸 세 사람이 직접 보고 지어 준 이름입니다.</p>
+          <p class="small">인증서의 내용은 보여 드리기 위한 예시입니다.</p>
+        </div>
         <div class="cert-sample" aria-label="기록 인증서 예시">
           <p class="cert-title">기록 인증서</p>
           <p class="cert-record">말없이 떡볶이 200인분을 만들어 본 사람</p>
           <p>이 사람은<br>판을 짜는 사람, 조용히 다 해 놓는 사람이며,<br>보람과 관계를 지키는 사람입니다.</p>
           <p class="cert-small">함께한 세 사람이 보고 인정했습니다</p>
         </div>
-        <div>
-          <h2>마지막 날,<br>이런 인증서를 받습니다</h2>
-          <p>점수나 등수가 아닙니다. 21일을 함께 보낸 세 사람이 직접 보고 지어 준 이름입니다.</p>
-          <p class="quiet-text">인증서의 내용은 보여 드리기 위한 예시입니다.</p>
-        </div>
       </div>
     </section>
 
-    <!-- 일정과 방식 -->
-    <section class="wrap">
+    <!-- 일정과 방식, 신청한 다음의 순서 -->
+    <section class="wrap" id="info">
       <h2>알아 두실 것</h2>
       <dl class="facts">
         <dt>인원</dt><dd>네 명이 한 팀입니다. 모두 혼자 신청하고, 처음 만나는 사람끼리 팀이 됩니다.</dd>
@@ -86,36 +100,42 @@
         <dt>비용</dt><dd data-cost></dd>
         <dt>도움</dt><dd>하다가 어려운 일이 생기면 운영진에게 바로 연락하실 수 있습니다.</dd>
       </dl>
-    </section>
-
-    <!-- 신청하면 어떻게 되는지 -->
-    <section class="wrap">
-      <h2>신청하면</h2>
+      <h2 class="second">신청하면</h2>
       <ol class="path">
         <li><b>신청서</b><p>이름과 연락처, 가능한 시간대를 적습니다.</p></li>
         <li><b>사전 만남</b><p>운영진과 광주에서 짧게 만나 이야기를 나눕니다. 자격 조건은 없습니다.</p></li>
         <li><b>팀 구성</b><p>시간대가 맞는 네 사람으로 팀을 짜고 코드를 보내 드립니다.</p></li>
         <li><b>여는 날</b><p>기록장을 받고 첫 번째 모임을 시작합니다.</p></li>
       </ol>
-    </section>
-
-    <!-- 지난 활동 -->
-    <section class="wrap past">
-      <h2>이어 온 이야기</h2>
-      <p>10여 년 전 자취생 커뮤니티 ‘모닥모닥’은 각자 만든 음식을 나누는 모임을 열었습니다. ‘광주기네스북’은 광주 청년 각자의 고유한 능력을 찾아 인증서를 드렸습니다. 21일의 도전은 그 두 가지를 이어 만든 새 모임입니다.</p>
+      <div class="past">
+        <h2>이어 온 이야기</h2>
+        <p>10여 년 전 자취생 커뮤니티 ‘모닥모닥’은 각자 만든 음식을 나누는 모임을 열었습니다. ‘광주기네스북’은 광주 청년 각자의 고유한 능력을 찾아 인증서를 드렸습니다. 21일의 도전은 그 두 가지를 이어 만든 새 모임입니다.</p>
+      </div>
     </section>
 
     <!-- 신청 -->
-    <section class="closing wrap" id="apply">
-      <h2>빈 의자가 하나 있습니다</h2>
-      <a class="button" data-apply href="#">신청하기</a>
-      <p class="button-note">신청 후 3일 안에 만날 날짜를 연락드립니다</p>
+    <section class="closing" id="apply">
+      <div class="wrap">
+        <h2>빈 의자가<br>하나 있습니다</h2>
+        <a class="button" data-apply href="#">신청하기</a>
+        <p class="small">신청 후 3일 안에 만날 날짜를 연락드립니다</p>
+      </div>
     </section>
   </main>
 
   <footer class="wrap">
     <span>모닥모닥</span><a href="team.html">우리 팀 화면</a><a data-instagram href="#">인스타그램</a>
   </footer>
+
+  <!-- 늘 떠 있는 조작창: 위는 바로 가기, 아래는 팀 코드 입력과 신청 단추 -->
+  <div class="dock">
+    <nav aria-label="바로 가기"><a href="#wall">기록의 벽</a><a href="#six">여섯 번</a><a href="#keep">남는 것</a><a href="#info">안내</a></nav>
+    <form action="team.html">
+      <input type="text" name="team" aria-label="팀 코드" placeholder="팀 코드가 있다면" autocomplete="off" autocapitalize="characters" required>
+      <button type="submit" class="enter-button">팀 입장</button>
+      <a class="button" data-apply href="#">신청하기</a>
+    </form>
+  </div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

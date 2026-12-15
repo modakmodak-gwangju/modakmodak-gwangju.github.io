@@ -55,6 +55,17 @@ function renderHome() {
       button.textContent = "신청 준비 중";
     }
   });
+  // 움직임을 줄이도록 설정한 사람에게는 영상을 멈춘 그림으로 보여 줍니다
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("video").forEach((video) => { video.autoplay = false; video.pause(); });
+  }
+  // 떠 있는 조작창에서 지금 보고 있는 곳을 표시합니다
+  const links = [...document.querySelectorAll(".dock nav a")];
+  const mark = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    links.forEach((link) => (link.hash === `#${entry.target.id}` ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach((link) => mark.observe(document.querySelector(link.hash)));
 }
 
 // ---------- 저장 ----------
