@@ -90,7 +90,8 @@ async function callBackend(action, payload) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ action, ...payload }),
   });
-  const result = await response.json();
+  // 구글이 답 대신 오류 쪽을 보내면 읽을 수 없으므로, 알아들을 수 있는 안내로 바꿉니다
+  const result = await response.json().catch(() => ({ message: "저장 프로그램이 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요." }));
   if (!result.ok) throw new Error(result.message || "요청을 처리하지 못했습니다.");
   return result;
 }
@@ -112,8 +113,8 @@ function loadCache(teamCode, personKey) {
 // 지금 참가자의 내용을 이 휴대폰에 보관합니다. 저장이 막힌 브라우저에서도 멈추지 않게 합니다
 function saveCache() {
   try {
-    const { team, personKey, answers, done, play } = current;
-    localStorage.setItem(cacheKey(team.code, personKey), JSON.stringify({ answers, done, play }));
+    const { team, personKey, name, approved, answers, done, play } = current;
+    localStorage.setItem(cacheKey(team.code, personKey), JSON.stringify({ team, name, approved, answers, done, play }));
     localStorage.setItem("modak21:last", JSON.stringify({ team: team.code, key: personKey }));
   } catch (error) {
     // 보관하지 못해도 화면은 계속 쓸 수 있습니다
@@ -140,7 +141,15 @@ async function enterTeam(teamCode, second) {
   const saved = loadCache(code, value) || {};
   if (hasBackend()) {
     // 구글 시트의 '참가자' 탭에 등록된 코드인지 확인하고, 저장된 내용을 받아 옵니다
-    const result = await callBackend("login", { team: code, pin: value });
+    let result;
+    try {
+      result = await callBackend("login", { team: code, pin: value });
+    } catch (error) {
+      // 인터넷이 끊겼어도 이 휴대폰에 남은 내용이 있으면 그것으로 엽니다. 마치기를 누를 때 다시 연결합니다
+      if (!(error instanceof TypeError) || !saved.team) throw error;
+      current = { ...saved, personKey: value };
+      return;
+    }
     // 아직 마치지 않은 회차에서 고른 것은 이 휴대폰에만 있으므로, 받은 내용과 합칩니다
     const answers = { ...(saved.answers || {}), ...(result.answers || {}) };
     current = { team: { code, name: result.teamName, start: result.start }, personKey: value, name: result.name,
@@ -171,21 +180,22 @@ function leaveTeam() {
 // 회차의 상태를 알려 줍니다: "done"(마침), "open"(할 수 있음), "locked"(아직 못 함)
 function sessionStatus(number) {
   if (current.done[number]) return "done";
-  if (todayKST() < current.team.start) return "locked";
+  if (!current.team.start || todayKST() < current.team.start) return "locked";
   return number === 1 || current.done[number - 1] ? "open" : "locked";
 }
 
 // 팀 이름 아래에 보이는 기간 안내를 만듭니다
 function periodText() {
   const { start } = current.team;
+  if (!start) return "시작일을 정하고 있습니다";
   const last = addDays(start, SITE.periodDays - 1);
   const today = todayKST();
-  if (today < start) return `${formatDate(start)}에 시작합니다`;
+  if (today < start) return `<span class="nowrap">${formatDate(start)}</span>에 시작합니다`;
   if (current.done[SESSIONS.length]) return "여섯 번을 모두 마쳤습니다";
   const day = daysBetween(start, today) + 1;
-  if (day <= SITE.periodDays) return `21일 중 ${day}일째 · ${formatDate(last)}까지`;
+  if (day <= SITE.periodDays) return `21일 중 ${day}일째 · <span class="nowrap">${formatDate(last)}</span>까지`;
   const extended = addDays(last, SITE.extendDays);
-  return today <= extended ? `7일 연장권을 쓰면 ${formatDate(extended)}까지` : "기간이 지났습니다. 불지기가 운영진에게 알려 주세요";
+  return today <= extended ? `7일 연장권을 쓰면 <span class="nowrap">${formatDate(extended)}</span>까지` : "기간이 지났습니다. 불지기가 운영진에게 알려 주세요";
 }
 
 // 팀의 첫 화면을 그립니다: 여섯 칸의 카드 모음. 마친 회차에는 얻은 카드가 보입니다
@@ -264,10 +274,20 @@ async function renderTeamPage() {
     last = null;
   }
   if (last && (!fromAddress || fromAddress.toUpperCase() === last.team)) {
+    // 기다리는 동안 빈 입력칸 대신 여는 중이라고 알려 줍니다
+    const form = document.querySelector("#team-form");
+    const loading = document.querySelector("#team-loading");
+    form.hidden = true;
+    loading.hidden = false;
     try {
       await openTeam(last.team, last.key);
     } catch (error) {
-      // 자동으로 들어가지 못하면 코드 입력 화면을 그대로 둡니다
+      // 자동으로 들어가지 못하면 지난번 코드를 채워 두어 단추만 다시 누르면 되게 합니다
+      document.querySelector("#team-code").value = last.team;
+      document.querySelector("#team-second").value = last.key;
+      document.querySelector("#team-error").textContent = error instanceof TypeError ? "인터넷 연결을 확인하고 들어가기를 눌러 주세요." : error.message;
     }
+    form.hidden = false;
+    loading.hidden = true;
   }
 }

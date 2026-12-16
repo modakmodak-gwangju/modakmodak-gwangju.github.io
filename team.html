@@ -7,8 +7,16 @@
   <title>우리 팀 · 모닥모닥</title>
   <!-- 팀 화면은 검색에 나오지 않게 합니다 -->
   <meta name="robots" content="noindex">
+  <!-- 카톡이나 SNS 에 주소를 붙였을 때 보이는 제목, 설명, 그림 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="우리 팀 화면 | 모닥모닥">
+  <meta property="og:description" content="운영진에게 받은 코드로 들어오세요.">
+  <meta property="og:image" content="https://modakmodak-gwangju.github.io/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- 브라우저 탭에 보이는 작은 아이콘 -->
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="icon.png">
   <!-- 제목(KIMM)과 본문(A2Z) 글꼴은 fonts 폴더에서 불러옵니다. 두 글꼴에 없는 드문 글자는 Pretendard, 인증서는 Hahmlet 으로 나옵니다 -->
   <link rel="preload" href="fonts/KIMM-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/A2Z-4Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,6 +35,7 @@
     <div class="enter" id="team-enter">
       <h1>우리 팀 화면</h1>
       <p>운영진에게 받은 코드를 입력하세요. 기록장 3쪽에도 적어 두면 편합니다.</p>
+      <p class="notice" id="team-loading" role="status" hidden>지난번 팀 화면을 여는 중입니다…</p>
       <form id="team-form">
         <label class="field"><span>팀 코드</span><input id="team-code" type="text" autocomplete="off" autocapitalize="characters" required></label>
         <label class="field"><span id="second-label">개인 코드</span><input id="team-second" type="text" autocomplete="off" required></label>
