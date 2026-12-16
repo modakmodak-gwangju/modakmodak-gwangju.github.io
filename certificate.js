@@ -71,7 +71,7 @@ async function drawCertificate(canvas) {
   const text = certificateTexts();
   // 글꼴은 글자 묶음별로 나뉘어 내려옵니다. 인증서에 쓰일 글자를 모두 받은 뒤에 그려야 글자 모양이 고릅니다
   // 글꼴을 받지 못해도 휴대폰의 기본 명조로 그려서, 인증서가 비지 않게 합니다
-  const all = `기록 인증서 님 이 사람은 함께한 사람 중 유일하게 세 사람이 보고 인정했습니다 년월일·,.“”0123456789${SITE.name}${SITE.program}${current.name}${current.team.name}${text.record}${text.strengths.join("")}${text.value}${text.rares.join("")}`;
+  const all = `기록 인증서 님 이 사람은 함께한 사람 중 유일하게 두 사람이 보고 인정했습니다 년월일·,.“”0123456789${SITE.name}${SITE.program}${current.name}${current.team.name}${text.record}${text.strengths.join("")}${text.value}${text.rares.join("")}`;
   await Promise.allSettled([document.fonts.load(`700 60px ${serif}`, all), document.fonts.load(`400 30px ${serif}`, all)]);
   const logo = await loadImage("logo.png");
 
@@ -116,7 +116,7 @@ async function drawCertificate(canvas) {
   body(top + Math.max(0, bottom - top - body(0, k, false)) * 0.42, k, true);
 
   // 아래쪽: 팀, 날짜, 도장처럼 찍은 로고. 글의 길이와 관계없이 늘 같은 자리에 둡니다
-  write("함께한 세 사람이 보고 인정했습니다", H - 376, { size: 28, color: soft });
+  write("함께한 두 사람이 보고 인정했습니다", H - 376, { size: 28, color: soft });
   write(current.team.name, H - 328, { size: 34, bold: true });
   const [year, month, day] = text.finished.split("-").map(Number);
   write(`${year}년 ${month}월 ${day}일`, H - 270, { size: 28, color: soft });

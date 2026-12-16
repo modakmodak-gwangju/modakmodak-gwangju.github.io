@@ -1,11 +1,13 @@
 // ============================================================
 // 회차를 진행하는 화면입니다. data.js 의 screens 를 한 장씩 넘기며 보여 줍니다.
-// 네 사람의 휴대폰은 서로 연결되어 있지 않습니다. 대신 팀 코드로 순서를 섞기 때문에
-// 네 화면에 같은 카드가 같은 순서로 나오고, 자리 번호에 따라 다른 내용(숫자, 단서)이 나옵니다.
+// 세 사람의 휴대폰은 서로 연결되어 있지 않습니다. 대신 팀 코드로 순서를 섞기 때문에
+// 세 화면에 같은 카드가 같은 순서로 나오고, 자리 번호에 따라 다른 내용(숫자, 단서)이 나옵니다.
 // ============================================================
 
 // 지금 진행 중인 회차 번호와 타이머
 let playing = 0;
+// 한 팀의 인원. 자리 번호와 읽는 순서, 서로 다른 내용을 나누는 게임이 이 수를 따릅니다
+const TEAM_SIZE = 3;
 let timerId = null;
 // 카드를 넘기는 게임에서 아래 큰 단추가 할 일 { label, go }. 비어 있으면 다음 화면으로 넘어갑니다
 let turn = null;
@@ -37,11 +39,11 @@ function shuffleForTeam(list, name) {
   return copy;
 }
 
-// 숫자 줄 세우기: 서로 15 넘게 떨어진 숫자 네 개를 뽑아 자리 순서대로 돌려줍니다
+// 숫자 줄 세우기: 서로 15 넘게 떨어진 숫자 세 개를 뽑아 자리 순서대로 돌려줍니다
 function lineupNumbers(round) {
   const random = seededRandom(`${current.team.code}:number:${round}`);
   for (;;) {
-    const numbers = Array.from({ length: 4 }, () => 1 + Math.floor(random() * 100));
+    const numbers = Array.from({ length: 3 }, () => 1 + Math.floor(random() * 100));
     const sorted = [...numbers].sort((a, b) => a - b);
     if (sorted.every((value, i) => i === 0 || value - sorted[i - 1] >= 15)) return numbers;
   }
@@ -49,13 +51,13 @@ function lineupNumbers(round) {
 
 // ---------- 진행 상태 ----------
 
-// 이 회차의 진행 상태: at(화면 번호), seat(자리), three(세 명인지), 게임별 값
+// 이 회차의 진행 상태: at(화면 번호), seat(자리), solo(마친 회차를 고치는 중인지), 게임별 값
 function state() {
-  if (!current.play[playing]) current.play[playing] = { at: 0, seat: 0, three: false };
+  if (!current.play[playing]) current.play[playing] = { at: 0, seat: 0 };
   return current.play[playing];
 }
 
-// 내 자리 번호. 혼자 채우느라 고르지 않았으면 1번으로 봅니다
+// 내 자리 번호. 아직 고르지 않았으면 1번으로 봅니다
 function mySeat() {
   return state().seat || 1;
 }
@@ -88,7 +90,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && document.body.classList.contains("playing")) keepAwake();
 });
 
-// 지금 지나가는 화면의 번호들. 빠진 회차를 혼자 채우거나 마친 회차를 고칠 때는 카드를 정하는 화면만 지납니다
+// 지금 지나가는 화면의 번호들. 마친 회차를 고칠 때는 카드를 정하는 화면만 지납니다
 function route() {
   const all = SESSIONS[playing - 1].screens.map((screen, i) => i);
   if (!state().solo) return all;
@@ -98,7 +100,7 @@ function route() {
   });
 }
 
-// 혼자 카드만 채우기를 시작합니다
+// 마친 회차의 카드 고치기를 시작합니다
 function startSolo() {
   state().solo = true;
   state().at = route()[0];
@@ -117,9 +119,8 @@ function move(step) {
   const now = state();
   const list = route();
   const to = list[list.indexOf(now.at) + step];
-  // 혼자 채우기의 첫 화면에서 뒤로 가면 자리 잡기로 돌아갑니다
-  if (to === undefined) Object.assign(now, { solo: false, at: 0 });
-  else now.at = to;
+  if (to === undefined) return;
+  now.at = to;
   saveCache();
   showScreen();
 }
@@ -139,12 +140,11 @@ function showScreen() {
   const session = SESSIONS[playing - 1];
   const now = state();
   const screen = session.screens[now.at];
-  const people = now.three ? 3 : 4;
-  const reader = (now.at % people) + 1;
+  const reader = (now.at % TEAM_SIZE) + 1;
   const isLast = now.at === session.screens.length - 1;
   const list = route();
   const step = list.indexOf(now.at) + 1;
-  const mode = now.solo ? (current.done[playing] ? " · 고치기" : " · 혼자 채우기") : now.three ? " · 세 명" : "";
+  const mode = now.solo ? " · 고치기" : "";
   let readerLine = "";
   // 소리 내어 읽는 글이 있고 혼자 고르는 화면이 아니면, 읽을 사람을 알려 줍니다
   if (screen.say && now.seat && !screen.solo && !now.solo) {
@@ -159,14 +159,13 @@ function showScreen() {
         ${readerLine}
         <h1 tabindex="-1">${screen.t}</h1>
         ${screen.say ? sayLines(screen.say) : ""}
-        ${screen.three && now.three ? `<p class="three">${screen.three}</p>` : ""}
         ${screen.img ? `<img class="help" src="images/${screen.img}.webp" alt="" width="1000" height="667">` : ""}
         <div id="game"></div>
         ${screen.book ? `<p class="book">기록장 ${screen.book}쪽</p>` : ""}
       </div>
       <div class="play-bottom">
         <p class="error" id="play-error" role="alert"></p>
-        <button type="button" class="button quiet" id="prev" ${step === 1 && (!now.solo || current.done[playing]) ? "disabled" : ""}>이전</button>
+        <button type="button" class="button quiet" id="prev" ${step === 1 ? "disabled" : ""}>이전</button>
         ${screen.min && !now.solo ? `<button type="button" class="button quiet timer" id="timer">${screen.min}분 재기</button>` : ""}
         <button type="button" class="button" id="next">${isLast ? "이 회차 마치기" : "다음"}</button>
       </div>
@@ -195,7 +194,7 @@ function onNext(screen) {
   const answers = answersNow();
   const message = document.querySelector("#play-error");
   // 경매나 텔레파시가 끝나지 않았으면 한 번 되묻고, 다시 누르면 넘어갑니다
-  const unfinished = (screen.w === "auction" && auctionState().at < valuesNow().length) || (screen.w === "telepathy" && !answers[screen.save]);
+  const unfinished = (screen.w === "auction" && auctionState().at < VALUES.length) || (screen.w === "telepathy" && !answers[screen.save]);
   if (unfinished && !asked) {
     asked = true;
     message.textContent = "아직 카드가 남았습니다. 여기까지만 하려면 한 번 더 누르세요.";
@@ -298,11 +297,6 @@ function showDeck(box, key, cards, face, from = 0) {
   else setTurn();
 }
 
-// 가치 카드 가운데 오늘 쓰는 것. 세 명이면 아홉 장만 씁니다
-function valuesNow() {
-  return state().three ? VALUES.filter(([word]) => !THREE_SKIP.includes(word)) : VALUES;
-}
-
 // 경매의 상태: 몇 번째 카드인지, 산 것(낱말: 값), 아깝게 놓친 것(낱말: 값)
 function auctionState() {
   const now = state();
@@ -329,25 +323,11 @@ function kindChoices() {
 // ---------- 게임 ----------
 
 const GAMES = {
-  // 자리 번호를 누릅니다. 세 명이 모인 날과, 지난번에 빠져 혼자 채우는 사람을 위한 단추도 있습니다
+  // 자리 번호를 누릅니다
   seat(box) {
     const now = state();
-    const people = now.three ? 3 : 4;
-    const seats = Array.from({ length: people }, (_, i) => `<button type="button" class="seat ${now.seat === i + 1 ? "on" : ""}" data-do="sit" data-value="${i + 1}" aria-pressed="${now.seat === i + 1}">${i + 1}</button>`).join("");
-    draw(box, `<div class="seats">${seats}</div>
-      <label class="check"><input type="checkbox" id="three" ${now.three ? "checked" : ""}> 오늘은 세 명입니다</label>
-      ${now.three ? `<p class="hint">세 사람 모두 표시해야 카드 순서가 맞습니다. 서로의 화면 맨 위에 ‘세 명’이 보이는지 확인하세요.</p>` : ""}
-      <p><button type="button" class="text-button" data-do="solo">빠진 회차를 혼자 채울게요</button></p>
-      ${playing > 1 ? `<p class="hint">지난번에 빠진 분이 있으면, 그 회차의 카드부터 함께 채운 뒤 시작하세요.</p>` : ""}`, {
-      sit: (value) => { now.seat = Number(value); saveCache(); GAMES.seat(box); },
-      solo: () => { startSolo(); saveCache(); showScreen(); },
-    });
-    box.querySelector("#three").addEventListener("change", (event) => {
-      now.three = event.target.checked;
-      if (now.seat > 3 && now.three) now.seat = 0;
-      saveCache();
-      showScreen();
-    });
+    const seats = Array.from({ length: TEAM_SIZE }, (_, i) => `<button type="button" class="seat ${now.seat === i + 1 ? "on" : ""}" data-do="sit" data-value="${i + 1}" aria-pressed="${now.seat === i + 1}">${i + 1}</button>`).join("");
+    draw(box, `<div class="seats">${seats}</div>`, { sit: (value) => { now.seat = Number(value); saveCache(); GAMES.seat(box); } });
   },
 
   // 둘 중 하나: 고른 뒤 아래 단추로 다음 문제로 넘어갑니다
@@ -411,7 +391,7 @@ const GAMES = {
       const cards = [PHOTOS[0], ...shuffleForTeam(PHOTOS.slice(1), "photo").slice(0, 3)];
       showDeck(box, "photo", cards, (text) => `<p class="card-note">1분 동안 조용히 고르세요</p><p class="big">${text}</p>`);
     } else {
-      showDeck(box, "casting", CASTINGS, ([scene, roles]) => `<p class="big">${scene}</p><ul class="roles">${(state().three ? roles.slice(0, 3) : roles).map((role) => `<li>${role}</li>`).join("")}</ul>`);
+      showDeck(box, "casting", CASTINGS, ([scene, roles]) => `<p class="big">${scene}</p><ul class="roles">${roles.map((role) => `<li>${role}</li>`).join("")}</ul>`);
     }
   },
 
@@ -433,9 +413,9 @@ const GAMES = {
         { reset: () => { now.scores = []; saveCache(); GAMES.telepathy(box, screen); } });
       return;
     }
-    const buttons = now.three ? [["모두 달라요", 0], ["둘이 같아요", 1], ["셋이 같아요", 3]] : [["모두 달라요", 0], ["둘이 같아요", 1], ["셋이 같아요", 2], ["넷이 같아요", 3]];
+    const buttons = [["모두 달라요", 0], ["둘이 같아요", 1], ["셋이 같아요", 3]];
     draw(box, `<div class="card table"><p class="card-note">${at + 1} / ${list.length} · 지금까지 ${total}점${before ? ` · 지난 기록 ${before}점` : ""}</p><p class="big">${list[at]}</p></div>
-      <div class="scores">${buttons.map(([label, score]) => `<button type="button" class="button quiet" data-do="score" data-value="${score}">${label}</button>`).join("")}</div>
+      <div class="scores three">${buttons.map(([label, score]) => `<button type="button" class="button quiet" data-do="score" data-value="${score}">${label}</button>`).join("")}</div>
       ${at ? `<button type="button" class="text-button" data-do="undo">방금 누른 점수 되돌리기 (${now.scores[at - 1]}점)</button>` : ""}`,
     { score: (value) => { now.scores.push(Number(value)); saveCache(); GAMES.telepathy(box, screen); }, undo: () => { now.scores.pop(); saveCache(); GAMES.telepathy(box, screen); } });
     setTurn(STOP);
@@ -463,11 +443,10 @@ const GAMES = {
     ["pointerup", "pointerleave", "pointercancel"].forEach((name) => box.addEventListener(name, hide));
   },
 
-  // 조각 단서: 내 자리의 단서만 보여 줍니다. 세 명이면 4번 자리의 단서를 나눠 가집니다
+  // 조각 단서: 내 자리의 단서만 보여 줍니다
   clue(box) {
-    const now = state();
     const seat = mySeat();
-    const mine = now.three ? [...CLUES[seat - 1], CLUES[3][seat - 1]] : CLUES[seat - 1];
+    const mine = CLUES[seat - 1];
     draw(box, `<div class="card"><p class="card-note">${seat}번 자리의 단서. 보여 주지 말고 말로만 전하세요</p><ol class="clues">${mine.map((text) => `<li>${text}</li>`).join("")}</ol></div>
       <p id="reveal" class="hint" aria-live="polite"></p>
       <div class="scores"><button type="button" class="button quiet" data-do="hint">힌트 보기</button><button type="button" class="button quiet" data-do="answer">정답 보기</button></div>`, {
@@ -482,11 +461,11 @@ const GAMES = {
 
   // 말 없이 그리기: 시작을 누르면 90초 동안 제시어가 나오고 맞힌 개수를 셉니다
   draw(box) {
-    const size = DRAWINGS.length / 4;
+    const size = DRAWINGS.length / TEAM_SIZE;
     const words = shuffleForTeam(DRAWINGS, "draw").slice((mySeat() - 1) * size, mySeat() * size);
     let at = 0;
     let score = 0;
-    const end = () => { clearInterval(timerId); draw(box, `<div class="card"><p class="card-note">내가 그리고 팀이 맞힌 개수</p><p class="huge">${score}개</p><p>네 사람이 맞힌 개수를 더해 기록장 24쪽에 적으세요.</p></div>`); };
+    const end = () => { clearInterval(timerId); draw(box, `<div class="card"><p class="card-note">내가 그리고 팀이 맞힌 개수</p><p class="huge">${score}개</p><p>세 사람이 맞힌 개수를 더해 기록장 24쪽에 적으세요.</p></div>`); };
     const step = (hit) => { score += hit; at += 1; if (at >= words.length) end(); else box.querySelector(".big").textContent = words[at]; };
     draw(box, `<div class="card"><p class="card-note">내 차례가 되면 누르세요. 화면은 나만 봅니다</p><button type="button" class="button" data-do="start">그리기 시작</button></div>`, {
       start: () => {
@@ -513,7 +492,7 @@ const GAMES = {
     const answers = answersNow();
     let list = TITLES;
     if (screen.from === "values") {
-      // 경매에서 두 장 이상 샀으면 산 것만, 혼자 채우는 사람에게는 모든 카드를 보여 줍니다
+      // 경매에서 두 장 이상 샀으면 산 것만 보여 줍니다. 다른 휴대폰에서 고칠 때처럼 산 기록이 없으면 모든 카드를 보여 줍니다
       const won = Object.keys(auctionState().won);
       list = won.length >= 2 ? VALUES.filter(([word]) => won.includes(word)) : VALUES;
     }
@@ -540,13 +519,13 @@ const GAMES = {
 
   // 경매 미리 보기: 오늘 나오는 카드를 모두 보여 줍니다
   preview(box) {
-    box.innerHTML = `<ul class="values">${valuesNow().map(([word, text]) => `<li><b>${word}</b><span>${text}</span></li>`).join("")}</ul>`;
+    box.innerHTML = `<ul class="values">${VALUES.map(([word, text]) => `<li><b>${word}</b><span>${text}</span></li>`).join("")}</ul>`;
   },
 
   // 경매: 값을 정하고 → 크게 보여 주고 → 결과를 누릅니다
   auction(box) {
     const auction = auctionState();
-    const cards = shuffleForTeam(valuesNow(), "auction");
+    const cards = shuffleForTeam(VALUES, "auction");
     const left = coinsLeft();
     const limit = Math.min(left, BID_LIMIT);
     // 방금 남긴 결과를 되돌려 앞 카드로 갑니다
@@ -603,7 +582,7 @@ const GAMES = {
       return;
     }
     // 아깝게 놓친 카드를 앞에 보여 줍니다
-    const rest = valuesNow().filter(([word]) => !won.includes(word)).sort((a, b) => (auction.lost[b[0]] || 0) - (auction.lost[a[0]] || 0));
+    const rest = VALUES.filter(([word]) => !won.includes(word)).sort((a, b) => (auction.lost[b[0]] || 0) - (auction.lost[a[0]] || 0));
     draw(box, `${sayLines("카드가 두 장이 될 때까지, 마음이 가는 카드를 코인 없이 가져가세요. 다른 사람이 산 카드와 같아도 됩니다.")}<p class="hint">${won.length} / 2</p>
       <div class="choices">${rest.map(([word, text]) => `<button type="button" data-do="take" data-value="${word}"><b>${word}${auction.lost[word] ? ` · 아깝게 놓침` : ""}</b><span>${text}</span></button>`).join("")}</div>${back}`,
     { back: giveBack, take: (word) => { auction.won[word] = 0; saveCache(); GAMES.market(box); } });
@@ -667,12 +646,11 @@ const GAMES = {
     const cards = session.cards.map((key) => answers[key]).filter(Boolean);
     const now = state();
     const head = cards.length ? `<div class="card"><p class="card-note">${session.card === "기록 인증서" ? "내가 정한 다음 도전" : `오늘 얻은 ${session.card}`}</p>${cards.map((card) => `<p class="big">${escapeHtml(card)}</p>`).join("")}</div>` : "";
-    // 혼자 채우거나 고칠 때는 모임의 마무리 안내 대신 저장 방법만 알려 줍니다
+    // 마친 회차를 고칠 때는 모임의 마무리 안내 대신 저장 방법만 알려 줍니다
     if (now.solo) return draw(box, `${head}<p class="hint">아래 ‘이 회차 마치기’를 눌러야 저장됩니다.</p>`);
     const steps = ["오늘 얻은 카드를 기록장 6쪽 카드 모음에 적고, 돌아가며 보여 주세요.", `오늘 가장 웃겼던 한마디를 함께 정해 기록장 ${session.quote}에 적으세요.`,
-      "사진지기님, 사진을 찍어 단톡방에 올려 주세요. 손이나 테이블만 찍어도 됩니다."];
+      "시계지기님, 사진을 찍어 단톡방에 올려 주세요. 손이나 테이블만 찍어도 됩니다."];
     if (session.next) steps.push("장작지기님, 다음 모임의 날짜와 장소를 확인해 주세요.");
-    if (now.three) steps.push(session.absent);
     return draw(box, `${head}
       <ol class="steps">${steps.map((step) => `<li>${step}</li>`).join("")}</ol>
       ${session.todo ? `<p class="todo"><span>다음에 만나기 전, 딱 한 가지</span>${session.todo}</p><p class="hint">${session.next}</p>` : sayLines(current.approved ? "마치기를 누르면 인증서가 열립니다. 21일 동안 함께해 주셔서 고맙습니다."

@@ -1,5 +1,5 @@
 // ============================================================
-// '알아 두실 것' 옆의 선 그림입니다: 모닥불 둘레의 의자 네 개.
+// '알아 두실 것' 옆의 선 그림입니다: 모닥불 둘레의 의자 세 개.
 // 앞부분은 hairline(lucasmarkes)의 그리기 엔진이고, 맨 아래 campfire 부분이 우리 그림입니다.
 // 모양을 바꾸려면 맨 아래 ROUND(둘레), NEAR(다가온 자리), AWAY(빠진 자리) 숫자를 고칩니다.
 // ============================================================
@@ -754,7 +754,7 @@ function hairline(figure) {
 }
 
 /**
- * 모닥불 둘레의 의자 네 개. 가만히 두면 한 의자만 둘레에서 빠져 있고(밝은 선),
+ * 모닥불 둘레의 의자 세 개. 가만히 두면 한 의자만 둘레에서 빠져 있고(밝은 선),
  * 어느 의자든 가리키면 그 의자가 불 가까이 들어오고 빠져 있던 의자도 둘레로 돌아옵니다.
  * 움직임은 가리킨 의자부터 차례로 퍼집니다.
  */
@@ -764,9 +764,9 @@ const {
 } = HL;
 
 // 의자 둘레의 반지름, 다가온 자리, 빠져 있는 자리
-const ROUND = 60, NEAR = 49, AWAY = 84, EMPTY = 2;
-// 의자가 놓인 방향. 화면에서는 왼쪽 위, 오른쪽 위, 오른쪽 아래, 왼쪽 아래
-const DIRS = [[-1, 0], [0, -1], [1, 0], [0, 1]];
+const ROUND = 60, NEAR = 49, AWAY = 82, EMPTY = 2;
+// 의자가 놓인 방향(도). 120도씩 떨어져 있고, 화면에서는 왼쪽 뒤, 오른쪽 뒤, 앞입니다. 45도가 보는 사람 쪽입니다
+const DIRS = [182, 302, 62];
 // 의자의 부품: [안쪽 끝, 바깥쪽 끝, 왼쪽 끝, 오른쪽 끝, 아래 높이, 위 높이]
 const LEGS = [[-12, -8.5, -12, -8.5, 0, 17], [-12, -8.5, 8.5, 12, 0, 17], [8.5, 12, -12, -8.5, 0, 17], [8.5, 12, 8.5, 12, 0, 17]];
 const SEAT = [-13.5, 13.5, -13.5, 13.5, 17, 21];
@@ -778,30 +778,32 @@ function mount({ stage, svg, read }, value) {
   let step = value;
   const C = Cam(45, 0.5, 1.95);
   // 의자가 가장 멀리 빠진 자세까지 화면 안에 들어오게 맞춥니다
-  fit(C, [[-74, 0, 46], [0, -74, 46], [98, 0, 0], [0, 74, 0]], 200, 166);
+  const away = (i, r, z) => [r * Math.cos(DIRS[i] * Math.PI / 180), r * Math.sin(DIRS[i] * Math.PI / 180), z];
+  fit(C, [away(0, 76, 46), away(1, 76, 46), away(2, 98, 0), away(0, 76, 0), away(1, 76, 0)], 200, 166);
   const P = proj(C), front = facing(C), g = mk("g", {}, svg);
 
-  // 네 사람의 둘레: 의자가 있어야 할 자리를 바닥에 점선으로 그립니다
+  // 세 사람의 둘레: 의자가 있어야 할 자리를 바닥에 점선으로 그립니다
   mk("path", { d: poly(ringAt(P, circ(ROUND, 72), 0)), class: "nf lo dash" }, g);
 
   const box = (parent) => solid(parent);
   // 의자 하나의 부품을 먼 것부터 차례로 만듭니다
   function chair(i) {
-    const [dx, dy] = DIRS[i], group = mk("g", {}, g);
-    // 부품의 상자를 의자의 방향에 맞춰 바닥 좌표로 옮깁니다
-    const turn = ([a, b, c, d, z0, z1]) => (dx ? [dx > 0 ? a : -b, dx > 0 ? b : -a, c, d, z0, z1] : [c, d, dy > 0 ? a : -b, dy > 0 ? b : -a, z0, z1]);
-    const far = (q) => q[0] + q[1] + q[2] + q[3];
-    const legs = LEGS.map(turn).sort((a, b) => far(a) - far(b));
-    const back = [...POSTS.map(turn).sort((a, b) => far(a) - far(b)), turn(RAIL)];
+    const dx = Math.cos(DIRS[i] * Math.PI / 180), dy = Math.sin(DIRS[i] * Math.PI / 180), group = mk("g", {}, g);
+    // 부품이 보는 사람에게 얼마나 가까운지. 먼 것부터 그려야 앞의 것이 뒤의 것을 가립니다
+    const far = (q) => (q[0] + q[1]) * (dx + dy) + (q[2] + q[3]) * (dx - dy);
+    const legs = [...LEGS].sort((a, b) => far(a) - far(b));
+    const back = [...[...POSTS].sort((a, b) => far(a) - far(b)), RAIL];
     // 등받이는 바깥쪽에 있으므로 어느 쪽 의자든 앉는 판보다 나중에 그립니다
-    const parts = [...legs, turn(SEAT), ...back].map((q) => ({ q, el: box(group) }));
+    const parts = [...legs, SEAT, ...back].map((q) => ({ q, el: box(group) }));
     return { i, dx, dy, parts, d: tween(i === EMPTY ? AWAY : ROUND), drawn: NaN };
   }
   function draw(c, d) {
     if (d === c.drawn) return;
     c.drawn = d;
     for (const { q, el } of c.parts) {
-      const [ring, inner] = rings(q[0] + c.dx * d, q[2] + c.dy * d, q[1] + c.dx * d, q[3] + c.dy * d, 1.6, 0.7);
+      // 불에서 d 만큼 떨어진 상자를 만들고, 의자가 놓인 방향으로 돌립니다
+      const turn = (ring) => ring.map((p) => ({ u: p.u * c.dx - p.v * c.dy, v: p.u * c.dy + p.v * c.dx, nu: p.nu * c.dx - p.nv * c.dy, nv: p.nu * c.dy + p.nv * c.dx }));
+      const [ring, inner] = rings(q[0] + d, q[2], q[1] + d, q[3], 1.6, 0.7).map(turn);
       put(el, prism(P, front, ring, inner, q[4], q[5]));
     }
   }
@@ -822,7 +824,7 @@ function mount({ stage, svg, read }, value) {
   log(-17, -10, 17, -4.5, 0); log(-17, 4.5, 17, 10, 0); log(-10, -17, -4.5, 17, 5);
   flame(58, 19, "sil"); flame(30, 9, "lo");
   log(4.5, -17, 10, 17, 5);
-  chairs[2] = chair(2); chairs[3] = chair(3);
+  chairs[2] = chair(2);
   light(chairs[EMPTY], true);
 
   const B = register(stage, (_dt, now) => {
@@ -832,9 +834,9 @@ function mount({ stage, svg, read }, value) {
   });
   bag.add(B.unregister);
 
-  // 화면을 불 자리에서 넷으로 나눠 의자를 고릅니다. 의자가 움직여도 나누는 자리는 그대로입니다
-  const [cx, cy] = P(0, 0, 12);
-  const pick = ([x, y]) => (y < cy ? (x < cx ? 0 : 1) : x < cx ? 3 : 2);
+  // 가리킨 곳에서 가장 가까운 의자를 고릅니다. 의자가 움직여도 기준 자리는 그대로입니다
+  const spots = DIRS.map((_, i) => P(...away(i, ROUND, 20)));
+  const pick = ([x, y]) => spots.map(([sx, sy], i) => [Math.hypot(x - sx, y - sy), i]).sort((a, b) => a[0] - b[0])[0][1];
 
   let act = -1;
   function choose(a) {
@@ -842,8 +844,8 @@ function mount({ stage, svg, read }, value) {
     const now = performance.now(), from = a >= 0 ? a : act;
     act = a;
     for (const c of chairs) {
-      const gap = Math.abs(c.i - from), away = Math.min(gap, 4 - gap);
-      tset(c.d, a < 0 ? (c.i === EMPTY ? AWAY : ROUND) : c.i === a ? NEAR : ROUND, now, away * step);
+      const gap = Math.abs(c.i - from), turns = Math.min(gap, 3 - gap);
+      tset(c.d, a < 0 ? (c.i === EMPTY ? AWAY : ROUND) : c.i === a ? NEAR : ROUND, now, turns * step);
       light(c, c.i === (a < 0 ? EMPTY : a));
     }
     read.textContent = a < 0 ? "rest" : "seat " + (a + 1);
@@ -857,10 +859,10 @@ function mount({ stage, svg, read }, value) {
 
 hairline({
   name: "campfire",
-  means: "Four chairs around a fire, one standing apart: point at any chair and the circle closes.",
+  means: "Three chairs around a fire, one standing apart: point at any chair and the circle closes.",
   rules: [1, 2, 5, 6],
   range: [20, 50, 90],
-  tour: [[290, 230], [110, 230], [120, 110], null],
+  tour: [[200, 270], [110, 130], [290, 130], null],
   mount,
 });
 })();

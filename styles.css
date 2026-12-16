@@ -110,7 +110,7 @@ h1:focus { outline: none; }
 .cert p { color: var(--soft); }
 .cert-sample { width: 100%; max-width: 460px; margin: 0 auto; border-radius: 3px; background: var(--paper); }
 
-/* 알아 두실 것: 모닥불과 의자 네 개의 선 그림(campfire.js)을 곁들입니다 */
+/* 알아 두실 것: 모닥불과 의자 세 개의 선 그림(campfire.js)을 곁들입니다 */
 #campfire { --hairline-plate: var(--coal); --hairline-hi: var(--flame); --hairline-edge: #a5907f; --hairline-mid: #7d6758; --hairline-lo: #54402f; --hairline-stroke: 1.1; width: 100%; max-width: 420px; margin: 0 auto 24px; }
 .facts { margin: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); }
 .facts dt, .facts dd { margin: 0; padding: 16px 0; border-top: 1px solid var(--line); }
@@ -185,7 +185,6 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 .reader.mine { display: table; padding: 4px 16px; border-radius: 18px; background: var(--flame); color: var(--coal); font-weight: 700; }
 .say { font-size: 1.1875rem; line-height: 1.7; margin-bottom: 16px; }
 .say p { margin-bottom: 10px; }
-.three { border-top: 1px solid var(--line); padding-top: 12px; font-weight: 500; }
 .help { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; margin: 16px 0; }
 .book { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.9375rem; }
 .hint { color: var(--dim); }
@@ -202,8 +201,6 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 .seat { min-height: 76px; font-family: var(--display); font-weight: 700; font-size: 1.75rem; }
 .seat, .choices button, .versus button { border: 0; border-radius: 12px; background: var(--char); color: inherit; cursor: pointer; box-shadow: inset 0 0 0 1px var(--rim); }
 .seat.on, .choices .on, .versus .on { background: var(--bark); box-shadow: inset 0 0 0 3px var(--flame); }
-.check { display: flex; gap: 12px; align-items: center; min-height: 44px; }
-.check input { width: 22px; height: 22px; accent-color: var(--flame); }
 .card { background: var(--char); border-radius: 14px; padding: 32px 24px; text-align: center; box-shadow: none; margin: 16px 0; }
 .card.flip { background: var(--wine); color: var(--paper); box-shadow: none; }
 /* 한 장씩 넘기는 카드: 탁자 위에 놓고 함께 보도록 크게 보여 줍니다 */
@@ -224,6 +221,9 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 .versus small { display: block; font-size: 0.875rem; font-weight: 400; color: var(--dim); margin-bottom: 8px; }
 .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
 .scores .button { padding: 12px 12px; }
+/* 텔레파시 점수: 단추 세 개를 한 줄에 */
+.scores.three { grid-template-columns: repeat(3, 1fr); }
+.scores.three .button { padding: 12px 4px; }
 .choices { display: grid; gap: 8px; margin: 16px 0; }
 .choices button { display: flex; flex-direction: column; text-align: left; padding: 12px 16px; font: inherit; line-height: 1.55; }
 .choices span { font-size: 0.9375rem; color: var(--dim); }
