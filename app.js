@@ -38,10 +38,86 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
+// 이번 모집의 마감일: data.js 에 적은 날까지는 그 날, 지나면 이번 달의 마지막 날입니다
+function recruitUntil() {
+  const today = todayKST();
+  if (today <= SITE.recruitUntil) return SITE.recruitUntil;
+  const [year, month] = today.split("-").map(Number);
+  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+}
+
+// 기록의 벽: 해 본 일을 누르면 표시하고, 모두 몇 개인지 아래 글에서 알려 줍니다. 어디에도 저장하지 않습니다
+function setupWall() {
+  const tally = document.getElementById("tally");
+  const first = tally.textContent;
+  const figures = [...document.querySelectorAll(".wall figure")];
+  figures.forEach((figure) => {
+    const text = figure.querySelector("figcaption").textContent;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "did";
+    button.setAttribute("aria-label", `${text}. 나도 그래요`);
+    button.setAttribute("aria-pressed", "false");
+    button.innerHTML = "<span>나도 그래요</span>";
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(figure.classList.toggle("mine")));
+      const count = figures.filter((item) => item.classList.contains("mine")).length;
+      tally.textContent = count ? `${count}개를 고르셨네요. 그 이야기를 처음 듣는 두 사람은 무엇을 물어볼까요? 모임에서는 나만 손을 든 경험이 ‘희귀 경험 카드’가 되어 인증서에 들어갑니다.` : first;
+      renderDraft();
+    });
+    figure.append(button);
+  });
+}
+
+// 맛보기: '둘 중 하나' 세 문제를 고르면 성향이 정해지고, ‘21일 뒤의 나’의 빈칸이 채워집니다. 어디에도 저장하지 않습니다
+// 문제는 첫날과 같은 것입니다. 첫 문제는 몸풀기이고, 뒤의 두 문제(여행 계획, 먼저 말 걸기)로 성향을 정합니다
+const TASTE = [6, 1, 10];
+const tastePicks = [];
+
+function setupTaste() {
+  const game = document.getElementById("taste-game");
+  const at = tastePicks.length;
+  // 새로 그려도 키보드로 누르던 자리를 잃지 않게 합니다
+  const focused = game.contains(document.activeElement);
+  if (at < TASTE.length) {
+    game.innerHTML = `<div class="versus">${PAIRS[TASTE[at]].map((text, i) => `<button type="button" data-pick="${i}">${text}</button>`).join("")}</div><p class="hint">${at + 1} / ${TASTE.length}</p>`;
+    game.querySelectorAll("[data-pick]").forEach((button) => button.addEventListener("click", () => { tastePicks.push(Number(button.dataset.pick)); setupTaste(); }));
+  } else {
+    const kind = tasteKind();
+    game.innerHTML = `<div class="card"><p class="card-note">지금 고른 답으로는</p><p class="big">${kind}</p><p>${KINDS[kind]}</p></div>
+      <p>여기까지가 내가 고른 나입니다. 나머지 칸은 혼자서는 채울 수 없습니다. 모임에서는 열두 문제로 다시 정합니다.</p><button type="button" class="text-button" data-again>다시 고르기</button>`;
+    game.querySelector("[data-again]").addEventListener("click", () => { tastePicks.length = 0; setupTaste(); });
+  }
+  if (focused) game.querySelector("button").focus({ preventScroll: true });
+  renderDraft();
+}
+
+// 맛보기의 답 두 개로 성향 카드를 정합니다 (모임에서는 열두 문제로 다시 정합니다)
+function tasteKind() {
+  const [, travel, talk] = tastePicks;
+  return talk === 0 ? (travel === 0 ? "장작" : "불쏘시개") : (travel === 0 ? "숯불" : "불티");
+}
+
+// 21일 뒤의 나: 내가 채운 칸(성향, 벽에서 누른 경험)과 두 사람이 채워 줄 칸을 함께 보여 줍니다
+function renderDraft() {
+  const did = document.querySelector(".wall figure.mine figcaption");
+  const done = tastePicks.length === TASTE.length;
+  const rows = [["성향", done ? tasteKind() : "", "세 번 고르면 적힙니다"], ["나만 해 본 일", did ? did.textContent : "", "위의 사진에서 하나를 누르면 적힙니다"],
+    ["강점 두 개", "", "두 사람이 골라 줍니다"], ["두 사람이 본 한 순간", "", "옆 사람이 손으로 적어 줍니다"], ["기록 이름", "", "두 사람이 지어 줍니다"]];
+  const filled = rows.filter(([, text]) => text).length;
+  document.getElementById("draft").innerHTML = `<p class="draft-name">21일 뒤의 나</p>
+    <dl>${rows.map(([name, text, wait]) => `<dt>${name}</dt><dd class="${text ? "in" : ""}">${text || wait}</dd>`).join("")}</dl>
+    <p class="draft-note">${filled ? `다섯 칸 가운데 ${["", "한", "두"][filled]} 칸이 찼습니다` : "다섯 칸이 비어 있습니다"}</p>
+    ${done ? `<a class="button" href="${escapeHtml(SITE.applyUrl)}">나머지 칸 채우러 가기</a>` : ""}`;
+}
+
 // 첫 화면: 신청 버튼, 마감일, 비용, 인스타그램 링크를 채웁니다
 function renderHome() {
   document.querySelector("[data-cost]").textContent = SITE.costText;
-  document.querySelectorAll("[data-until]").forEach((el) => (el.textContent = formatDate(SITE.recruitUntil)));
+  document.querySelectorAll("[data-until]").forEach((el) => (el.textContent = formatDate(recruitUntil())));
+  document.querySelector("[data-people]").textContent = SITE.monthlyPeople;
+  setupWall();
+  setupTaste();
   const insta = document.querySelector("[data-instagram]");
   if (SITE.instagramUrl) insta.href = SITE.instagramUrl;
   else insta.hidden = true;
@@ -83,7 +159,21 @@ function hasBackend() {
 }
 
 // 구글 저장 프로그램에 요청을 보내고 답을 받습니다. 실패하면 오류를 냅니다
+// 첫날처럼 여러 팀이 한꺼번에 누르면 구글이 잠시 받지 못할 수 있습니다. 그럴 때는 몇 초 쉬었다가 세 번까지 다시 보냅니다
 async function callBackend(action, payload) {
+  for (let left = 3; ; left -= 1) {
+    try {
+      return await sendOnce(action, payload);
+    } catch (error) {
+      if (!error.retry || !left) throw error;
+      // 모두 같은 때에 다시 보내지 않도록 쉬는 시간을 저마다 다르게 합니다
+      await new Promise((resolve) => setTimeout(resolve, 1500 + Math.random() * 3000));
+    }
+  }
+}
+
+// 요청을 한 번 보냅니다. 다시 보내면 될 만한 실패에는 retry 표시를 붙입니다
+async function sendOnce(action, payload) {
   const response = await fetch(SITE.backendUrl, {
     method: "POST",
     // 브라우저가 사전 확인 요청을 보내지 않도록 단순한 글자 형식으로 보냅니다
@@ -91,8 +181,8 @@ async function callBackend(action, payload) {
     body: JSON.stringify({ action, ...payload }),
   });
   // 구글이 답 대신 오류 쪽을 보내면 읽을 수 없으므로, 알아들을 수 있는 안내로 바꿉니다
-  const result = await response.json().catch(() => ({ message: "저장 프로그램이 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요." }));
-  if (!result.ok) throw new Error(result.message || "요청을 처리하지 못했습니다.");
+  const result = await response.json().catch(() => ({ retry: true, message: "저장 프로그램이 응답하지 않습니다. 잠시 뒤 다시 눌러 주세요." }));
+  if (!result.ok) throw Object.assign(new Error(result.message || "요청을 처리하지 못했습니다."), { retry: Boolean(result.retry) });
   return result;
 }
 

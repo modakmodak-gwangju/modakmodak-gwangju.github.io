@@ -91,7 +91,39 @@ h1:focus { outline: none; }
 .statement h2 { font-size: clamp(1.375rem, 6.9vw, 3.75rem); }
 .statement p { max-width: 34em; color: var(--dim); margin: 0; }
 
+/* 사진을 눌러 "나도 해 봤다"를 표시하는 단추. 누르는 자리는 사진 전체이고, 보이는 것은 구석의 작은 글자입니다 */
+.tile { position: relative; }
+.did { position: absolute; inset: 0; display: flex; justify-content: flex-end; align-items: flex-start; padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--paper); font: inherit; cursor: pointer; }
+.did span { padding: 4px 12px; border-radius: 16px; background: var(--glass); font-size: .8125rem; font-weight: 600; transition: transform .16s var(--ease); }
+.did:active span { transform: scale(.94); }
+.tile.mine > img, .tile.mine > video { outline: 3px solid var(--flame); outline-offset: -3px; }
+.did[aria-pressed="true"] span { background: var(--flame); color: var(--coal); }
+
 .home section { padding-top: 96px; scroll-margin-top: -40px; }
+
+/* 맛보기: 왼쪽에서 고르면 오른쪽 종이의 빈칸이 채워집니다 */
+.taste { display: grid; gap: 40px; }
+.taste > div:first-child > p, #taste-game > p { color: var(--dim); max-width: 30em; }
+.taste .versus button { min-height: 168px; }
+.draft { padding: 32px 24px; border-radius: 3px; background: var(--paper); color: var(--coal); align-self: start; }
+.draft-name { font-family: var(--display); font-weight: 700; font-size: 1.375rem; text-align: center; }
+.draft dl { margin: 0 0 20px; }
+.draft dt { font-size: .875rem; color: #6d5648; }
+.draft dd { margin: 0 0 14px; padding: 4px 0 8px; border-bottom: 1px dashed #a5907f; color: #7a6353; }
+.draft dd.in { border-bottom: 2px solid var(--wine); color: var(--wine); font-weight: 700; font-size: 1.125rem; }
+.draft .draft-note { margin: 0; text-align: center; font-size: .9375rem; }
+.draft .button { width: 100%; margin-top: 16px; background: var(--wine); color: var(--paper); }
+@media (hover: hover) { .draft .button:hover { background: #74210f !important; } }
+.when { max-width: 22em; }
+
+/* 왜 처음 보는 사람인지: 흐린 말과 또렷한 말 */
+.says { display: grid; gap: 32px; }
+.says figure { margin: 0; }
+.says figcaption { color: var(--dim); font-size: .9375rem; margin-bottom: 8px; }
+.says blockquote { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; font-size: 1.375rem; color: var(--dim); }
+.says .new blockquote { font-size: clamp(1.75rem, 7.6vw, 3rem); color: var(--paper); }
+.why-text { margin-top: 40px; }
+.why-text p { max-width: 34em; color: var(--dim); }
 
 /* 여섯 번의 모임 */
 .six { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -112,7 +144,7 @@ h1:focus { outline: none; }
 
 /* 알아 두실 것: 모닥불과 의자 세 개의 선 그림(campfire.js)을 곁들입니다 */
 #campfire { --hairline-plate: var(--coal); --hairline-hi: var(--flame); --hairline-edge: #a5907f; --hairline-mid: #7d6758; --hairline-lo: #54402f; --hairline-stroke: 1.1; width: 100%; max-width: 420px; margin: 0 auto 24px; }
-.facts { margin: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); }
+.facts { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); }
 .facts dt, .facts dd { margin: 0; padding: 16px 0; border-top: 1px solid var(--line); }
 .facts dt { font-weight: 700; }
 .facts dd { color: var(--dim); }
@@ -127,7 +159,8 @@ h1:focus { outline: none; }
 .past p { max-width: 36em; color: var(--dim); }
 
 /* 마지막: 불 옆의 빈 의자 */
-.home .closing { margin-top: 96px; padding: 48px 0 0; min-height: 620px; background: linear-gradient(var(--coal) 26%, transparent 60%), url("images/seat.webp") 78% 100% / auto 74% no-repeat; }
+.home .closing { margin-top: 96px; padding: 48px 0 0; min-height: 720px; background: linear-gradient(var(--coal) 26%, transparent 60%), url("images/seat.webp") 78% 100% / auto 74% no-repeat; }
+.cert .button { margin-top: 8px; }
 footer.wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 24px; padding-bottom: 120px; font-size: .875rem; color: var(--dim); }
 footer a { color: inherit; }
 .credit { flex-basis: 100%; }
@@ -186,7 +219,23 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 .say { font-size: 1.1875rem; line-height: 1.7; margin-bottom: 16px; }
 .say p { margin-bottom: 10px; }
 .help { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; margin: 16px 0; }
-.book { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.9375rem; }
+.book { display: flex; gap: 10px; align-items: baseline; margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.9375rem; }
+.book.pen { padding: 12px 16px; border: 0; border-radius: 12px; background: var(--bark); color: var(--paper); }
+/* 말이 막힐 때 누르는 질문 */
+.ask { margin-top: 16px; }
+.ask p { margin: 4px 0 0; font-size: 1.125rem; }
+.ask p:empty { display: none; }
+/* MBTI 네 글자 고르기: 글자 한 쌍이 한 줄 */
+.letters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.letters button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--char); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--rim); }
+.letters b { font-size: 1.5rem; }
+.letters span { font-size: .8125rem; line-height: 1.4; color: var(--dim); word-break: keep-all; }
+.letters .on { background: var(--bark); box-shadow: inset 0 0 0 3px var(--flame); }
+/* 모은 카드 보여 주기: 가운데 놓고 셋이 읽을 수 있게 크게 */
+.card.mine .card-note { margin: 20px 0 4px; }
+.card.mine .card-note:first-child { margin-top: 0; }
+.card.mine .big { margin: 0 0 6px; font-size: clamp(1.25rem, 5.6vw, 1.75rem); }
+.pick summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .hint { color: var(--dim); }
 .play-bottom .error { flex-basis: 100%; margin: 0; min-height: 0; }
 .play-bottom .error:empty { display: none; }
@@ -232,6 +281,8 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 .clues, .steps, .roles { text-align: left; margin: 0; padding-left: 24px; }
 .clues li { font-size: 1.125rem; margin-bottom: 12px; }
 .steps li { margin-bottom: 8px; }
+.steps { color: var(--dim); }
+.steps .on { color: var(--paper); font-weight: 700; }
 .roles { display: inline-block; }
 .bid { font-family: var(--display); font-weight: 700; font-size: 4rem; line-height: 1.1; text-align: center; margin: 16px 0; font-variant-numeric: tabular-nums; }
 .center { text-align: center; }
@@ -303,12 +354,18 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
   .hero-in { padding: 16px 0 16px 20px; }
   .hero h1 { font-size: 5.4vw; }
   .hero p { max-width: 12em; font-size: .875rem; line-height: 1.55; }
+  .statement { padding-left: 3vw; }
+  .statement h2 { font-size: 3.5vw; margin-bottom: 12px; }
+  .statement p { font-size: .875rem; line-height: 1.6; }
   .tile figcaption { min-height: 2.8em; white-space: normal; font-size: .8125rem; }
 }
 @media (min-width: 900px) {
   .six { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 72px; }
   .six li:nth-child(3n + 2) { transform: translateY(72px); } /* 가운데 기둥을 내려 벽처럼 어긋나게 쌓습니다 */
   .how { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; }
+  .taste { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
+  .says { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 64px; align-items: end; }
+  .why-text { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 64px; margin-top: 56px; }
   .know { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
   #campfire { max-width: none; margin: 0; }
   .how h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
