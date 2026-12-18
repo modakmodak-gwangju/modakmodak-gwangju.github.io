@@ -38,12 +38,21 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }
 
-// 이번 모집의 마감일: data.js 에 적은 날까지는 그 날, 지나면 이번 달의 마지막 날입니다
-function recruitUntil() {
+// 지금 모집 중인 기수와 마감일: data.js 의 rounds 에서 오늘이 마감 전인 첫 기수를 고릅니다
+// 모두 지났으면 마지막 기수에서 지난 달 수만큼 더한 기수, 마감은 이번 달의 마지막 날입니다
+function currentRound() {
   const today = todayKST();
-  if (today <= SITE.recruitUntil) return SITE.recruitUntil;
+  const open = SITE.rounds.find((round) => today <= round.until);
+  if (open) return open;
+  const last = SITE.rounds[SITE.rounds.length - 1];
+  const [lastYear, lastMonth] = last.until.split("-").map(Number);
   const [year, month] = today.split("-").map(Number);
-  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+  return { no: last.no + (year - lastYear) * 12 + (month - lastMonth), until: new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10) };
+}
+
+// 이번 모집의 마감일
+function recruitUntil() {
+  return currentRound().until;
 }
 
 // 기록의 벽: 해 본 일을 누르면 표시하고, 모두 몇 개인지 아래 글에서 알려 줍니다. 어디에도 저장하지 않습니다
@@ -62,7 +71,7 @@ function setupWall() {
     button.addEventListener("click", () => {
       button.setAttribute("aria-pressed", String(figure.classList.toggle("mine")));
       const count = figures.filter((item) => item.classList.contains("mine")).length;
-      tally.textContent = count ? `${count}개를 고르셨네요. 그 이야기를 처음 듣는 두 사람은 무엇을 물어볼까요? 모임에서는 나만 손을 든 경험이 ‘희귀 경험 카드’가 되어 인증서에 들어갑니다.` : first;
+      tally.textContent = count ? `${count}개를 고르셨네요. 처음 듣는 두 사람이라면 무엇을 물어볼까요? 셋 중 나만 해 본 일은 희귀 경험 카드가 되어 인증서에 들어갑니다.` : first;
       renderDraft();
     });
     figure.append(button);
@@ -84,6 +93,7 @@ function setupTaste() {
     game.querySelectorAll("[data-pick]").forEach((button) => button.addEventListener("click", () => { tastePicks.push(Number(button.dataset.pick)); setupTaste(); }));
   } else {
     const kind = tasteKind();
+    track("taste_done", { kind });
     game.innerHTML = `<div class="card"><p class="card-note">지금 고른 답으로는</p><p class="big">${kind}</p><p>${KINDS[kind]}</p></div>
       <p>여기까지가 내가 고른 나입니다. 나머지 칸은 혼자서는 채울 수 없습니다. 모임에서는 열두 문제로 다시 정합니다.</p><button type="button" class="text-button" data-again>다시 고르기</button>`;
     game.querySelector("[data-again]").addEventListener("click", () => { tastePicks.length = 0; setupTaste(); });
@@ -111,16 +121,80 @@ function renderDraft() {
     ${done ? `<a class="button" href="${escapeHtml(SITE.applyUrl)}">나머지 칸 채우러 가기</a>` : ""}`;
 }
 
-// 첫 화면: 신청 버튼, 마감일, 비용, 인스타그램 링크를 채웁니다
-function renderHome() {
-  document.querySelector("[data-cost]").textContent = SITE.costText;
+// 이름 예시: 첫 화면 종이 카드의 이름을 몇 초마다 바꾸고, '별일 아닌 일이 이름이 됩니다' 목록을 채웁니다
+function setupNames() {
+  const list = document.querySelector("[data-names]");
+  list.innerHTML = EXAMPLE_NAMES.map(([from, name]) => `<li><p class="from">${escapeHtml(from)}</p><p class="to">${escapeHtml(name)}</p></li>`).join("");
+  const card = document.querySelector(".namecard");
+  const nameEl = card.querySelector("[data-name]");
+  const fromEl = card.querySelector("[data-from]");
+  let at = 0;
+  const show = () => {
+    const [from, name] = EXAMPLE_NAMES[at % EXAMPLE_NAMES.length];
+    nameEl.textContent = name;
+    fromEl.textContent = from;
+  };
+  show();
+  // 움직임을 줄이도록 설정한 사람에게는 첫 예시만 보여 줍니다
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  setInterval(() => {
+    card.classList.add("swap");
+    setTimeout(() => { at += 1; show(); card.classList.remove("swap"); }, 320);
+  }, 3600);
+}
+
+// 친구에게 알려 주기: 휴대폰의 공유 창을 열고, 없으면 주소를 복사합니다
+function setupShare() {
+  document.querySelectorAll("[data-share]").forEach((button) => {
+    const label = button.textContent;
+    button.addEventListener("click", async () => {
+      track("share_click");
+      const url = location.origin + location.pathname;
+      const data = { title: "모닥모닥, 21일의 도전", text: "처음 본 두 사람이 지어 준 내 이름을 인증서로 받는 21일. 광주에서 세 명이 한 팀이에요.", url };
+      try {
+        if (navigator.share) return await navigator.share(data);
+        await navigator.clipboard.writeText(url);
+        button.textContent = "주소를 복사했어요";
+      } catch (error) {
+        // 공유 창을 닫은 경우는 아무것도 하지 않습니다
+        if (error.name === "AbortError") return;
+        button.textContent = url;
+      }
+      setTimeout(() => (button.textContent = label), 2400);
+    });
+  });
+}
+
+// ---------- 방문자 세기 (구글 애널리틱스) ----------
+
+// data.js 에 측정 ID 가 있으면 구글 애널리틱스를 불러옵니다. 이름이나 연락처는 보내지 않고, 방문과 누른 단추만 셉니다
+function setupAnalytics() {
+  if (!SITE.gaId) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", SITE.gaId);
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(SITE.gaId)}`;
+  document.head.append(script);
+}
+
+// 한 가지 행동을 셉니다 (예: 신청하기를 누름). 측정 ID 가 없으면 아무것도 하지 않습니다
+function track(name, params = {}) {
+  if (window.gtag) gtag("event", name, { page: location.pathname, ...params });
+}
+
+// 모든 페이지 공통: 마감일, 비용, 모집 인원, 신청 단추, 인스타그램과 카카오톡 링크, 친구에게 알려 주기를 채웁니다
+function renderPage() {
+  setupAnalytics();
+  document.querySelectorAll("[data-cost]").forEach((el) => (el.textContent = SITE.costText));
   document.querySelectorAll("[data-until]").forEach((el) => (el.textContent = formatDate(recruitUntil())));
-  document.querySelector("[data-people]").textContent = SITE.monthlyPeople;
-  setupWall();
-  setupTaste();
-  const insta = document.querySelector("[data-instagram]");
-  if (SITE.instagramUrl) insta.href = SITE.instagramUrl;
-  else insta.hidden = true;
+  document.querySelectorAll("[data-round]").forEach((el) => (el.textContent = `${currentRound().no}기`));
+  // 주소가 비어 있는 링크는 숨깁니다. 카카오톡은 링크가 들어 있는 줄(data-kakao-row)까지 함께 숨깁니다
+  document.querySelectorAll("[data-instagram]").forEach((el) => (SITE.instagramUrl ? (el.href = SITE.instagramUrl) : (el.hidden = true)));
+  document.querySelectorAll("[data-kakao]").forEach((el) => (SITE.kakaoUrl ? (el.href = SITE.kakaoUrl) : (el.hidden = true)));
+  if (!SITE.kakaoUrl) document.querySelectorAll("[data-kakao-row]").forEach((el) => (el.hidden = true));
   document.querySelectorAll("[data-apply]").forEach((button) => {
     if (SITE.applyUrl) {
       button.href = SITE.applyUrl;
@@ -131,6 +205,18 @@ function renderHome() {
       button.textContent = "신청 준비 중";
     }
   });
+  setupShare();
+  // 신청하기와 카카오톡 문의를 누른 수를 셉니다. 어느 단추였는지(첫 화면, 아래 조작창 등)도 함께 적습니다
+  document.querySelectorAll("[data-apply]").forEach((el) => el.addEventListener("click", () => track("apply_click", { where: el.closest(".dock") ? "dock" : el.closest("section")?.id || "page" })));
+  document.querySelectorAll("[data-kakao]").forEach((el) => el.addEventListener("click", () => track("kakao_click")));
+}
+
+// 홈(첫 화면): 공통 내용에 더해 사진 누르기, 맛보기, 이름 예시, 영상 단추를 준비합니다
+function renderHome() {
+  renderPage();
+  setupWall();
+  setupTaste();
+  setupNames();
   // 반복되는 영상을 멈추고 다시 트는 단추입니다. 움직임을 줄이도록 설정한 사람에게는 멈춘 채로 보여 줍니다
   const videos = document.querySelectorAll("video");
   const motion = document.getElementById("motion");
@@ -142,13 +228,6 @@ function renderHome() {
   };
   play(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   motion.hidden = false;
-  // 떠 있는 조작창에서 지금 보고 있는 곳을 표시합니다
-  const links = [...document.querySelectorAll(".dock nav a")];
-  const mark = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (!entry.isIntersecting) return;
-    links.forEach((link) => (link.hash === `#${entry.target.id}` ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  links.forEach((link) => mark.observe(document.querySelector(link.hash)));
 }
 
 // ---------- 저장 ----------

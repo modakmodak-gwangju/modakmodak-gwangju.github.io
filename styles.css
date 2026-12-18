@@ -63,104 +63,6 @@ h1:focus { outline: none; }
 .text-button { min-width: 44px; text-align: left; border: 0; background: none; color: var(--dim); font: inherit; font-size: .9375rem; padding: 12px 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (hover: hover) { .button:not(:disabled, .disabled, .quiet):hover { background: var(--lit); } .button.quiet:not(:disabled):hover, .choices button:hover, .versus button:hover, .seat:hover { background: var(--bark); } }
 
-/* ---------- 소개 화면: 기록의 벽 ---------- */
-
-/* 벽의 한 칸(--u)은 기둥 너비의 10분의 1입니다. 타일마다 몇 칸 높이인지 정해 벽돌처럼 쌓습니다 */
-.wall { --cols: 2; --gap: 12px; --edge: 12px; --u: calc((100vw - var(--edge) * 2 - var(--gap) * (var(--cols) - 1)) / var(--cols) / 10); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: var(--u); column-gap: var(--gap); padding: 0 var(--edge); scroll-margin-top: 60px; }
-.tile { margin: 0 0 var(--gap); min-height: 0; display: flex; flex-direction: column; grid-row: span 17; animation: light 1s var(--ease) backwards; }
-.tile > img, .tile > video { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 10px; background: var(--char); }
-.tile figcaption { font-size: .875rem; line-height: 1.4; min-height: 2.8em; padding: 8px 4px 0; color: var(--paper); text-wrap: balance; }
-/* 처음 열 때 한 번, 모닥불 가까운 곳부터 불빛이 번지듯 밝아집니다 */
-@keyframes light { from { opacity: 0; filter: brightness(.2); } }
-.t-r8, .t-r4 { grid-row: span 14; animation-delay: .15s; }
-.t-r5, .t-r6, .t-r7 { animation-delay: .3s; }
-.t-r7, .t-r6 { grid-row: span 18; }
-.t-r2, .t-r9 { grid-row: span 16; }
-.t-r10 { display: none; }
-.t-r3 { grid-column: 1 / -1; }
-
-.hero { grid-column: 1 / -1; grid-row: span 35; position: relative; overflow: hidden; border-radius: 14px; background: var(--night); justify-content: space-between; }
-.hero > video { position: absolute; left: 0; bottom: 0; width: 100%; height: 74%; border-radius: 0; background: none; object-position: 89% 100%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
-.hero-in { position: relative; padding: 24px 16px; }
-.hero h1 { font-size: clamp(2.75rem, 14.4vw, 7rem); line-height: 1.1; letter-spacing: -.025em; margin-bottom: 16px; }
-.hero p { max-width: 25em; margin: 0; color: var(--soft); }
-/* 반복되는 영상을 멈추고 다시 트는 단추 */
-.motion { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: var(--paper); cursor: pointer; }
-.motion svg { width: 16px; height: 16px; fill: currentColor; }
-.statement { grid-column: 1 / -1; grid-row: span 24; justify-content: center; padding: 0 12px; }
-.statement h2 { font-size: clamp(1.375rem, 6.9vw, 3.75rem); }
-.statement p { max-width: 34em; color: var(--dim); margin: 0; }
-
-/* 사진을 눌러 "나도 해 봤다"를 표시하는 단추. 누르는 자리는 사진 전체이고, 보이는 것은 구석의 작은 글자입니다 */
-.tile { position: relative; }
-.did { position: absolute; inset: 0; display: flex; justify-content: flex-end; align-items: flex-start; padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--paper); font: inherit; cursor: pointer; }
-.did span { padding: 4px 12px; border-radius: 16px; background: var(--glass); font-size: .8125rem; font-weight: 600; transition: transform .16s var(--ease); }
-.did:active span { transform: scale(.94); }
-.tile.mine > img, .tile.mine > video { outline: 3px solid var(--flame); outline-offset: -3px; }
-.did[aria-pressed="true"] span { background: var(--flame); color: var(--coal); }
-
-.home section { padding-top: 96px; scroll-margin-top: -40px; }
-
-/* 맛보기: 왼쪽에서 고르면 오른쪽 종이의 빈칸이 채워집니다 */
-.taste { display: grid; gap: 40px; }
-.taste > div:first-child > p, #taste-game > p { color: var(--dim); max-width: 30em; }
-.taste .versus button { min-height: 168px; }
-.draft { padding: 32px 24px; border-radius: 3px; background: var(--paper); color: var(--coal); align-self: start; }
-.draft-name { font-family: var(--display); font-weight: 700; font-size: 1.375rem; text-align: center; }
-.draft dl { margin: 0 0 20px; }
-.draft dt { font-size: .875rem; color: #6d5648; }
-.draft dd { margin: 0 0 14px; padding: 4px 0 8px; border-bottom: 1px dashed #a5907f; color: #7a6353; }
-.draft dd.in { border-bottom: 2px solid var(--wine); color: var(--wine); font-weight: 700; font-size: 1.125rem; }
-.draft .draft-note { margin: 0; text-align: center; font-size: .9375rem; }
-.draft .button { width: 100%; margin-top: 16px; background: var(--wine); color: var(--paper); }
-@media (hover: hover) { .draft .button:hover { background: #74210f !important; } }
-.when { max-width: 22em; }
-
-/* 왜 처음 보는 사람인지: 흐린 말과 또렷한 말 */
-.says { display: grid; gap: 32px; }
-.says figure { margin: 0; }
-.says figcaption { color: var(--dim); font-size: .9375rem; margin-bottom: 8px; }
-.says blockquote { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; font-size: 1.375rem; color: var(--dim); }
-.says .new blockquote { font-size: clamp(1.75rem, 7.6vw, 3rem); color: var(--paper); }
-.why-text { margin-top: 40px; }
-.why-text p { max-width: 34em; color: var(--dim); }
-
-/* 여섯 번의 모임 */
-.six { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.six li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: center; } /* 휴대폰에서는 사진을 왼쪽에 두어 길이를 줄입니다 */
-.six img { width: 100%; height: 100%; min-height: 168px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
-.six h3 { font-size: 1.375rem; margin: 0 0 6px; }
-.six h3 span { color: var(--dim); margin-right: .45em; }
-.six p { margin: 0; color: var(--dim); max-width: 26em; }
-
-/* 기록장과 인증서 */
-.how { display: grid; gap: 28px; align-items: center; }
-.how img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
-.how p { color: var(--dim); max-width: 34em; }
-.cert { margin-top: 64px; padding: 44px 16px 16px; background: var(--wine); border-radius: 14px; display: grid; gap: 32px; align-items: center; }
-.cert > div:first-child { padding: 0 6px; }
-.cert p { color: var(--soft); }
-.cert-sample { width: 100%; max-width: 460px; margin: 0 auto; border-radius: 3px; background: var(--paper); }
-
-/* 알아 두실 것: 모닥불과 의자 세 개의 선 그림(campfire.js)을 곁들입니다 */
-#campfire { --hairline-plate: var(--coal); --hairline-hi: var(--flame); --hairline-edge: #a5907f; --hairline-mid: #7d6758; --hairline-lo: #54402f; --hairline-stroke: 1.1; width: 100%; max-width: 420px; margin: 0 auto 24px; }
-.facts { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); }
-.facts dt, .facts dd { margin: 0; padding: 16px 0; border-top: 1px solid var(--line); }
-.facts dt { font-weight: 700; }
-.facts dd { color: var(--dim); }
-.second { margin-top: 88px; }
-
-/* 신청하면 */
-.path { margin: 0; padding: 0; list-style: none; display: grid; gap: 24px; counter-reset: path; }
-.path li { counter-increment: path; padding-left: 40px; position: relative; }
-.path li::before { content: counter(path); position: absolute; left: 0; top: -2px; font-family: var(--display); font-weight: 700; font-size: 1.375rem; color: var(--dim); }
-.path p { margin: 2px 0 0; color: var(--dim); }
-.past { margin-top: 88px; }
-.past p { max-width: 36em; color: var(--dim); }
-
-/* 마지막: 불 옆의 빈 의자 */
-.home .closing { margin-top: 96px; padding: 48px 0 0; min-height: 720px; background: linear-gradient(var(--coal) 26%, transparent 60%), url("images/seat.webp") 78% 100% / auto 74% no-repeat; }
-.cert .button { margin-top: 8px; }
 footer.wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 24px; padding-bottom: 120px; font-size: .875rem; color: var(--dim); }
 footer a { color: inherit; }
 .credit { flex-basis: 100%; }
@@ -306,39 +208,10 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 /* ---------- 넓은 화면 ---------- */
 @media (min-width: 720px) {
   .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .six { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 16px; }
-  .six li { display: block; }
-  .six img { height: auto; }
-  .six h3 { font-size: 1.5rem; margin: 16px 0 6px; }
-  .path { grid-template-columns: repeat(4, 1fr); }
-  .path li { padding: 44px 12px 0 0; }
-  .facts { grid-template-columns: 112px minmax(0, 1fr); }
   .scores { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
   .top { padding: 0 24px; }
   .wrap { padding-left: 32px; padding-right: 32px; }
-  .home section { padding-top: 160px; }
-  .second, .past { margin-top: 140px; }
 
-  /* 벽: 다섯 기둥. 왼쪽 위 세 기둥은 모닥불 영상 */
-  .wall { --cols: 5; --gap: 16px; --edge: 24px; }
-  .tile figcaption { min-height: 2.1em; }
-  .hero { grid-area: 1 / 1 / span 23 / span 3; }
-  .hero > video { height: 100%; object-position: 74% 60%; -webkit-mask-image: none; mask-image: none; }
-  .hero-in { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 0 32px 32px; } /* 제목은 위, 설명은 아래에 두어 불과 의자를 가리지 않습니다 */
-  .hero h1 { font-size: clamp(2.5rem, 5.6vw, 9rem); margin: 0; }
-  .hero p { max-width: 21em; }
-  .t-r1 { grid-area: 1 / 4 / span 16; }
-  .t-r8 { grid-area: 1 / 5 / span 12; }
-  .t-r6 { grid-area: 13 / 5 / span 15; }
-  .t-r5 { grid-area: 17 / 4 / span 14; }
-  .t-r7 { grid-area: 24 / 1 / span 19; }
-  .t-r10 { grid-area: 24 / 2 / span 19; display: flex; }
-  .t-r2 { grid-area: 24 / 3 / span 19; }
-  .t-r4 { grid-area: 31 / 4 / span 12; }
-  .t-r9 { grid-area: 28 / 5 / span 15; }
-  .t-r3 { grid-area: 43 / 1 / span 17 / span 2; }
-  .statement { grid-area: 43 / 3 / span 17 / span 3; padding: 0 0 0 5vw; }
-  .statement h2 { font-size: clamp(2rem, 4vw, 4.5rem); }
 
   .dock { max-width: 480px; padding: 8px; border-radius: 24px; }
   .dock nav { display: flex; gap: 2px; padding: 0 2px 8px; }
@@ -348,30 +221,6 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
   .dock form { background: var(--glass-in); border-radius: 18px; padding: 4px; }
   .dock .button, .dock .enter-button, .dock input { border-radius: 14px; }
   footer.wrap { padding-bottom: 160px; }
-}
-/* 태블릿: 벽이 좁으므로 첫 화면의 글을 줄이고 사진 아래 글은 두 줄까지 보입니다 */
-@media (min-width: 720px) and (max-width: 1099px) {
-  .hero-in { padding: 16px 0 16px 20px; }
-  .hero h1 { font-size: 5.4vw; }
-  .hero p { max-width: 12em; font-size: .875rem; line-height: 1.55; }
-  .statement { padding-left: 3vw; }
-  .statement h2 { font-size: 3.5vw; margin-bottom: 12px; }
-  .statement p { font-size: .875rem; line-height: 1.6; }
-  .tile figcaption { min-height: 2.8em; white-space: normal; font-size: .8125rem; }
-}
-@media (min-width: 900px) {
-  .six { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 72px; }
-  .six li:nth-child(3n + 2) { transform: translateY(72px); } /* 가운데 기둥을 내려 벽처럼 어긋나게 쌓습니다 */
-  .how { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; }
-  .taste { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
-  .says { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 64px; align-items: end; }
-  .why-text { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 64px; margin-top: 56px; }
-  .know { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
-  #campfire { max-width: none; margin: 0; }
-  .how h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
-  .cert { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 72px; margin-top: 120px; gap: 56px; }
-  .home .closing { margin-top: 140px; padding: 0; min-height: 0; aspect-ratio: 16 / 8; max-height: 900px; width: 100%; display: flex; align-items: center; background: linear-gradient(var(--coal), transparent 30%), url("images/seat.webp") 50% 70% / cover; }
-  .closing h2 { font-size: clamp(3rem, 6.3vw, 6.5rem); line-height: 1.08; }
 }
 /* 화면을 크게 확대했거나 휴대폰을 눕혔을 때: 아래 단추가 내용을 가리지 않게 합니다 */
 @media (max-height: 480px) { .play-bottom { position: static; } .dock nav { display: none; } }
