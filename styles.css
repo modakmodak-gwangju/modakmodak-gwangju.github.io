@@ -162,7 +162,9 @@ html:has(.playing) { scroll-padding-bottom: 110px; } /* 키보드로 옮겨 다�
 .card p:last-child { margin-bottom: 0; }
 .card-note { font-size: 0.875rem; color: var(--dim); }
 .flip .card-note { color: var(--soft); }
-.big { text-wrap: balance; letter-spacing: -.02em; font-family: var(--display); font-weight: 700; font-size: 1.5625rem; line-height: 1.5; }
+.big { text-wrap: balance; word-break: keep-all; overflow-wrap: break-word; letter-spacing: -.02em; font-family: var(--display); font-weight: 700; font-size: 1.5625rem; line-height: 1.5; }
+/* 숨은 기록 카드: 풀이 글도 낱말 단위로 줄을 바꿉니다 */
+.card.record p { word-break: keep-all; }
 .huge { letter-spacing: -.02em; font-family: var(--display); font-weight: 700; font-size: 4rem; line-height: 1.2; }
 .word { color: var(--flame); font-weight: 700; }
 .question { font-family: var(--display); font-weight: 700; font-size: 1.375rem; margin-top: 16px; }

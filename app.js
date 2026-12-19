@@ -131,8 +131,9 @@ function setupNames() {
   let at = 0;
   const show = () => {
     const [from, name] = EXAMPLE_NAMES[at % EXAMPLE_NAMES.length];
-    nameEl.textContent = name;
-    fromEl.textContent = from;
+    // 첫 화면 카드는 넓어서 정해 둔 줄바꿈 대신 자연스럽게 줄을 나눕니다
+    nameEl.textContent = name.replace(/\n/g, " ");
+    fromEl.textContent = from.replace(/\n/g, " ");
   };
   show();
   // 움직임을 줄이도록 설정한 사람에게는 첫 예시만 보여 줍니다
@@ -205,10 +206,97 @@ function renderPage() {
       button.textContent = "신청 준비 중";
     }
   });
+  rememberSource();
+  setupApplyForm();
   setupShare();
   // 신청하기와 카카오톡 문의를 누른 수를 셉니다. 어느 단추였는지(첫 화면, 아래 조작창 등)도 함께 적습니다
   document.querySelectorAll("[data-apply]").forEach((el) => el.addEventListener("click", () => track("apply_click", { where: el.closest(".dock") ? "dock" : el.closest("section")?.id || "page" })));
   document.querySelectorAll("[data-kakao]").forEach((el) => el.addEventListener("click", () => track("kakao_click")));
+}
+
+// 처음 들어온 주소에 경로 꼬리표(utm_source)가 있으면 기억해 둡니다. 신청서와 함께 보내 어느 경로에서 왔는지 압니다
+function rememberSource() {
+  const params = new URLSearchParams(location.search);
+  if (!params.get("utm_source")) return;
+  try {
+    sessionStorage.setItem("modak:source", [params.get("utm_source"), params.get("utm_medium"), params.get("utm_campaign")].filter(Boolean).join("/"));
+  } catch (error) {
+    // 기억하지 못해도 신청에는 지장이 없습니다
+  }
+}
+
+// 사이트 안 신청서: 빈칸을 확인하고, 구글 저장 프로그램으로 보낸 뒤 받았다는 안내를 보여 줍니다
+function setupApplyForm() {
+  const form = document.querySelector("[data-apply-form]");
+  if (!form) return;
+  const error = form.querySelector(".form-error");
+  const button = form.querySelector('button[type="submit"]');
+  // 빠진 칸을 알려 주고, 어느 칸에서 막혔는지 셉니다. 많이 막히는 칸은 문구를 고치거나 빼는 근거가 됩니다
+  const showError = (text, field) => {
+    error.textContent = text;
+    error.hidden = false;
+    track("apply_form_error", { field: field ? field.name : "send" });
+    if (field) field.focus();
+  };
+  // 신청서를 처음 건드린 순간을 한 번만 셉니다. '신청서를 연 사람 → 쓰기 시작한 사람 → 보낸 사람' 중 어디서 빠지는지 봅니다
+  let started = false;
+  const start = () => { if (!started) { started = true; track("apply_form_start"); } };
+  form.addEventListener("input", start);
+  form.addEventListener("change", start);
+  // 홍보 주소의 꼬리표로 들어왔으면 '어디서 알게 되셨나요'를 미리 골라 둡니다. 신청자가 바꿀 수 있습니다
+  const SOURCE_NAMES = { "instagram/paid": "인스타그램 광고", instagram: "인스타그램 게시물", threads: "스레드", campus: "학교 커뮤니티",
+    navercafe: "네이버 카페", openchat: "오픈채팅", naverblog: "블로그나 검색", poster: "포스터" };
+  try {
+    const [from, medium] = (sessionStorage.getItem("modak:source") || "").split("/");
+    const name = SOURCE_NAMES[`${from}/${medium}`] || SOURCE_NAMES[from];
+    if (name && !form.elements.source.value) form.elements.source.value = name;
+  } catch (error) {
+    // 기억이 없으면 신청자가 직접 고릅니다
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.hidden = true;
+    const data = new FormData(form);
+    const text = (name) => String(data.get(name) || "").trim();
+    // 빠진 칸을 위에서부터 하나씩 알려 줍니다
+    if (!text("name")) return showError("이름이나 불리고 싶은 이름을 적어 주세요.", form.elements.name);
+    if (!text("contact")) return showError("연락받을 휴대폰 번호나 카카오톡 아이디를 적어 주세요.", form.elements.contact);
+    if (!text("age")) return showError("나이대를 골라 주세요.", form.querySelector('[name="age"]'));
+    if (!data.getAll("times").length) return showError("모일 수 있는 시간대를 하나 이상 골라 주세요.", form.querySelector('[name="times"]'));
+    if (!text("area")) return showError("사는 동네를 적어 주세요.", form.elements.area);
+    if (!text("source")) return showError("어디서 알게 되셨는지 골라 주세요.", form.elements.source);
+    const unchecked = [...form.querySelectorAll('[name="ok"]')].find((box) => !box.checked);
+    if (unchecked) return showError("‘확인해 주세요’의 네 칸에 모두 체크해 주세요.", unchecked);
+    // 화면에 안 보이는 칸이 채워져 있으면 프로그램이 보낸 것이므로, 받은 것처럼 보이고 보내지 않습니다
+    if (text("website")) return finish();
+
+    let source = "";
+    try { source = sessionStorage.getItem("modak:source") || ""; } catch (error) { /* 기억이 없으면 비워 둡니다 */ }
+    button.disabled = true;
+    button.textContent = "보내는 중…";
+    try {
+      await callBackend("apply", {
+        apply: {
+          round: currentRound().no, name: text("name"), contact: text("contact"), age: text("age"),
+          times: data.getAll("times").join(", "), area: text("area"), source: text("source"), link: source, note: text("note"),
+        },
+      });
+      track("apply_submit", { source: text("source") });
+      finish();
+    } catch (failure) {
+      showError(`${failure.message} 계속 안 되면 인스타그램 메시지로 알려 주세요.`);
+      button.disabled = false;
+      button.textContent = "신청서 보내기";
+    }
+  });
+  // 받았다는 안내로 바꾸고, 적은 연락처를 보여 줍니다
+  function finish() {
+    const done = form.nextElementSibling;
+    done.querySelector("[data-done-contact]").textContent = String(new FormData(form).get("contact") || "").trim();
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+  }
 }
 
 // 홈(첫 화면): 공통 내용에 더해 사진 누르기, 맛보기, 이름 예시, 영상 단추를 준비합니다

@@ -56,29 +56,80 @@
     <section aria-labelledby="steps">
       <h2 id="steps">신청부터 첫날까지</h2>
       <ol class="path">
-        <li><b>신청서</b><p>이름, 연락처, 모일 수 있는 시간대를 적습니다.</p></li>
-        <li><b>사전 만남</b><p>3일 안에 연락드려 날짜를 정합니다. 운영진과 짧게 만나 궁금한 것을 묻고, 함께할지는 그때 정해도 됩니다.</p></li>
-        <li><b>팀 구성</b><p>시간대가 맞는 세 사람으로 팀을 짜고, 팀 코드를 보내 드립니다.</p></li>
+        <li><b>신청서</b><p>이 페이지 아래에서 2분 동안 적습니다.</p></li>
+        <li><b>사전 만남</b><p>3일 안에 연락드려 날짜를 정합니다. 운영진 한 명과 1:1로 짧게 만나 궁금한 것을 묻고 함께할지는 그때 정해도 됩니다.</p></li>
+        <li><b>팀 구성</b><p>시간대가 맞는 세 사람으로 팀을 짜고 팀 코드를 보내 드립니다.</p></li>
         <li><b>첫날</b><p>기록장을 받고 첫 판을 시작합니다.</p></li>
       </ol>
-      <p class="todo">채울 내용: 사전 만남 방식(한 명씩인지, 매주 정한 시간에 여럿이 함께인지)과 장소. 첫날 요일과 장소</p>
     </section>
 
-    <!-- 마지막 안내 -->
-    <section aria-labelledby="ready">
-      <h2 id="ready">신청하기 전에</h2>
-      <p class="sub">이번 주에 비어 있는 저녁이나 주말 낮을 하나 떠올려 보세요. 신청서에서 고를 시간입니다. 친구와 함께 신청해도 서로 다른 팀이 됩니다.</p>
-      <div class="lead-actions">
-        <a class="button" data-apply href="#">신청서 쓰기</a>
+    <!-- 신청서: 사이트 안에서 바로 적어 보냅니다. 보낸 내용은 구글 시트 '신청' 탭에 쌓입니다 (app.js 의 setupApplyForm) -->
+    <section aria-labelledby="form-title" id="form">
+      <h2 id="form-title">신청서</h2>
+      <p class="sub">2분이면 됩니다. 3일 안에 적어 주신 연락처로 사전 만남 날짜를 여쭤볼게요. 친구와 함께 신청해도 서로 다른 팀이 됩니다.</p>
+      <form class="apply-form" data-apply-form novalidate>
+        <label class="field"><span>이름 또는 불리고 싶은 이름</span><input name="name" autocomplete="nickname" maxlength="20" required></label>
+        <label class="field"><span>연락처 (휴대폰 번호나 카카오톡 아이디)</span><input name="contact" autocomplete="tel" maxlength="40" required></label>
+        <fieldset class="field"><legend>나이대</legend>
+          <div class="chips">
+          <label class="chip"><input type="radio" name="age" value="20대" required><span>20대</span></label>
+          <label class="chip"><input type="radio" name="age" value="30대"><span>30대</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field"><legend>모일 수 있는 시간대 (모두 골라 주세요)</legend>
+          <p class="hint">비슷한 시간대끼리 팀을 짭니다. 정확한 요일과 시간은 팀이 정해진 뒤 세 사람이 정해요.</p>
+          <div class="chips">
+          <label class="chip"><input type="checkbox" name="times" value="월요일 저녁"><span>월요일 저녁</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="화요일 저녁"><span>화요일 저녁</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="수요일 저녁"><span>수요일 저녁</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="목요일 저녁"><span>목요일 저녁</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="금요일 저녁"><span>금요일 저녁</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="토요일 낮"><span>토요일 낮</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="토요일 저녁"><span>토요일 저녁</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="일요일 낮"><span>일요일 낮</span></label>
+          <label class="chip"><input type="checkbox" name="times" value="일요일 저녁"><span>일요일 저녁</span></label>
+          </div>
+        </fieldset>
+        <label class="field"><span>사는 동네 (모일 곳을 정할 때만 씁니다)</span><input name="area" maxlength="30" placeholder="예: 광산구 수완동" required></label>
+        <label class="field"><span>어디서 모닥모닥을 알게 되셨나요?</span><select name="source" required>
+          <option value="">하나 골라 주세요</option>
+          <option>인스타그램 게시물</option>
+          <option>인스타그램 광고</option>
+          <option>학교 커뮤니티</option>
+          <option>네이버 카페</option>
+          <option>오픈채팅</option>
+          <option>스레드</option>
+          <option>블로그나 검색</option>
+          <option>포스터</option>
+          <option>친구가 알려 줌</option>
+          <option>기타</option>
+        </select></label>
+        <label class="field"><span>요즘 하는 고민이나 신청한 이유 (안 적어도 됩니다)</span><textarea name="note" rows="4" maxlength="500"></textarea></label>
+        <fieldset class="field checks"><legend>확인해 주세요</legend>
+          <label><input type="checkbox" name="ok" value="six" required><span>21일 동안 여섯 번 모임에 나올 수 있습니다</span></label>
+          <label><input type="checkbox" name="ok" value="meet" required><span>팀을 짜기 전에 운영진 한 명과 광주에서 1:1로 짧게 만날 수 있습니다</span></label>
+          <label><input type="checkbox" name="ok" value="cost" required><span>모임 장소나 카페 비용은 각자 낸다는 것을 알고 있습니다</span></label>
+          <label><input type="checkbox" name="ok" value="privacy" required><span>개인정보 수집과 이용에 동의합니다</span></label>
+          <details class="privacy"><summary>무엇을 왜 모으나요</summary>
+            <p>모으는 것: 이름(또는 불리고 싶은 이름), 연락처, 나이대, 시간대, 사는 동네, 알게 된 곳, 적어 주신 글.<br>쓰는 곳: 사전 만남 연락과 팀 짜기, 모집 안내를 고치는 데에만 씁니다.<br>보관: 신청한 기수가 끝나면 지웁니다. 동의하지 않으시면 신청할 수 없습니다.</p>
+          </details>
+        </fieldset>
+        <!-- 사람이 아니라 프로그램이 채우는 칸을 걸러 냅니다. 화면에는 보이지 않습니다 -->
+        <label class="trap" aria-hidden="true">비워 두세요<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="button wide" type="submit">신청서 보내기</button>
+      </form>
+      <div class="form-done" hidden tabindex="-1">
+        <h3>신청서를 받았습니다</h3>
+        <p>3일 안에 <b data-done-contact></b>(으)로 연락드려 사전 만남 날짜를 정할게요. 그사이 궁금한 것은 <a href="faq.html">자주 묻는 질문</a>에서 찾아보세요.</p>
         <button type="button" class="text-button" data-share>친구에게 알려 주기</button>
       </div>
-      <p class="small">더 궁금한 것은 <a href="faq.html">자주 묻는 질문</a>에 모아 두었습니다.</p>
     </section>
   </main>
 
   <footer class="wrap">
     <span>모닥모닥</span><a href="team.html">우리 팀 화면</a><a data-instagram href="#">인스타그램</a><a data-kakao href="#">카카오톡 1:1 문의</a>
-    <span class="credit">제목 글꼴 출처: 한국기계연구원, kimm.re.kr</span>
+    <span class="credit">광주 하남 청년지원센터 405호 (하남동) · <a href="mailto:modakmodak.gwangju@gmail.com">modakmodak.gwangju@gmail.com</a></span>
   </footer>
 
   <!-- 늘 떠 있는 조작창: 팀 코드 입력과 신청 단추 -->

@@ -347,6 +347,12 @@ function auctionState() {
   return now.auction;
 }
 
+// 경매에서 건 코인을 '자유:47:샀음|인정:30:놓침' 꼴로 답에 남깁니다. 마지막 날 '숨은 기록'이 다른 휴대폰에서도 읽을 수 있게 시트에 함께 저장됩니다
+function recordBids() {
+  const auction = auctionState();
+  answersNow().bids = [...Object.entries(auction.won).map(([word, coin]) => `${word}:${coin}:샀음`), ...Object.entries(auction.lost).map(([word, coin]) => `${word}:${coin}:놓침`)].join("|");
+}
+
 // 경매에서 남은 코인을 셉니다
 function coinsLeft() {
   return 100 - Object.values(auctionState().won).reduce((sum, coin) => sum + coin, 0);
@@ -552,6 +558,22 @@ const GAMES = {
       { pick: (name) => { answers.self = name; saveCache(); GAMES.self(box); } });
   },
 
+  // 숨은 기록: 21일 동안 고른 답을 맞대어 찾은 기록을 한 장씩 엽니다. 연 장수는 기억해 두어 화면을 넘겨도 다시 닫히지 않습니다
+  hidden(box) {
+    const now = state();
+    const records = hiddenRecords();
+    if (!records.length) {
+      draw(box, `<div class="card"><p>맞대 볼 기록이 아직 모자랍니다. 앞 회차를 이 코드로 마치면 여기에 나타납니다.</p></div>`);
+      return;
+    }
+    const opened = Math.min(now.hidden || 0, records.length);
+    const cards = records.slice(0, opened).map((record) => recordCard(record)).join("");
+    const next = opened < records.length
+      ? `<button type="button" class="button wide" data-do="open">${opened ? "다음 기록 열기" : "첫 번째 기록 열기"} (${opened + 1} / ${records.length})</button>`
+      : `<p class="hint center">모두 열었습니다. 가장 놀란 한 장을 골라 두세요.</p>`;
+    draw(box, cards + next, { open: () => { now.hidden = opened + 1; saveCache(); GAMES.hidden(box); } });
+  },
+
   // 모은 카드 보여 주기: only 에 적힌 종류만 크게 보여 줍니다
   cards(box, screen) {
     const cards = myCards();
@@ -630,6 +652,7 @@ const GAMES = {
       delete auction.won[last];
       delete auction.lost[last];
       auction.at -= 1;
+      recordBids();
       saveCache();
       GAMES.auction(box);
     };
@@ -640,13 +663,13 @@ const GAMES = {
       setTurn();
       const won = Object.entries(auction.won).map(([word, coin]) => `<li><b>${word}</b><span>${coin}코인</span></li>`).join("");
       draw(box, `<div class="card"><p class="card-note">경매가 끝났습니다. 남은 코인 ${left}</p>${won ? `<ul class="values">${won}</ul>` : `<p>산 카드가 없습니다. 다음은 떨이 장터입니다.</p>`}</div>${undoLine}<button type="button" class="text-button" data-do="reset">경매를 처음부터 다시</button>`,
-        { undoLast, reset: () => { state().auction = null; saveCache(); GAMES.auction(box); } });
+        { undoLast, reset: () => { state().auction = null; recordBids(); saveCache(); GAMES.auction(box); } });
       return;
     }
     const [word, text] = cards[auction.at];
     const head = `<p class="card-note">${auction.at + 1} / ${cards.length} · 내 코인 ${left}</p><p class="big">${text}</p><p class="word">${word}</p>`;
     // 한 카드의 결과를 남기고 다음 카드로 넘어갑니다
-    const result = (kind, bid) => { if (kind) auction[kind][word] = bid; auction.log.push(word); auction.at += 1; saveCache(); GAMES.auction(box); };
+    const result = (kind, bid) => { if (kind) auction[kind][word] = bid; auction.log.push(word); auction.at += 1; recordBids(); saveCache(); GAMES.auction(box); };
     setTurn(STOP);
     let bid = 0;
     const ask = () => {
@@ -672,7 +695,7 @@ const GAMES = {
     // 장터에서 가져온 카드(값이 0)를 모두 돌려놓습니다
     const taken = won.filter((word) => auction.won[word] === 0);
     const back = taken.length ? `<button type="button" class="text-button" data-do="back">가져온 카드 다시 고르기 (${taken.join(", ")})</button>` : "";
-    const giveBack = () => { taken.forEach((word) => delete auction.won[word]); saveCache(); GAMES.market(box); };
+    const giveBack = () => { taken.forEach((word) => delete auction.won[word]); recordBids(); saveCache(); GAMES.market(box); };
     if (won.length >= 2) {
       draw(box, `${sayLines(`나는 카드가 ${won.length}장 있습니다. 카드가 적은 사람이 고르는 동안 기다려 주세요. 다 고르면, 남은 코인이 가장 많은 분은 무엇을 위해 아껴 두었는지 들려주세요.`)}${back}`, { back: giveBack });
       return;
@@ -681,7 +704,7 @@ const GAMES = {
     const rest = VALUES.filter(([word]) => !won.includes(word)).sort((a, b) => (auction.lost[b[0]] || 0) - (auction.lost[a[0]] || 0));
     draw(box, `${sayLines("카드가 두 장이 될 때까지, 마음이 가는 카드를 코인 없이 가져가세요. 다른 사람이 산 카드와 같아도 됩니다.")}<p class="hint">${won.length} / 2</p>
       <div class="choices">${rest.map(([word, text]) => `<button type="button" data-do="take" data-value="${word}"><b>${word}${auction.lost[word] ? ` · 아깝게 놓침` : ""}</b><span>${text}</span></button>`).join("")}</div>${back}`,
-    { back: giveBack, take: (word) => { auction.won[word] = 0; saveCache(); GAMES.market(box); } });
+    { back: giveBack, take: (word) => { auction.won[word] = 0; recordBids(); saveCache(); GAMES.market(box); } });
   },
 
   // 딜레마: 고르고 엎어 놓습니다
@@ -692,7 +715,7 @@ const GAMES = {
     const go = (step) => { now.dilemma.at = at + step; saveCache(); GAMES.dilemma(box); };
     draw(box, `<div class="versus tall">${DILEMMAS[at].map((text, i) => `<button type="button" class="${picks[at] === i ? "on" : ""}" data-do="pick" data-value="${i}" aria-pressed="${picks[at] === i}">${text}</button>`).join("")}</div>
       ${deckNav(at, DILEMMAS.length, "문제")}`,
-    { pick: (value) => { picks[at] = Number(value); saveCache(); GAMES.dilemma(box); }, back: () => go(-1), stop: () => move(1) });
+    { pick: (value) => { picks[at] = Number(value); answersNow().dilemma = DILEMMAS.map((_, i) => (i in picks ? picks[i] : "")).join(","); saveCache(); GAMES.dilemma(box); }, back: () => go(-1), stop: () => move(1) });
     if (at < DILEMMAS.length - 1) setTurn("다음 문제", () => go(1));
     else setTurn();
   },
@@ -726,7 +749,7 @@ const GAMES = {
     const value = VALUES.find(([word]) => word === (current.answers[4] || {}).value1) || VALUES[0];
     const common = COMMON_CHALLENGES[Math.floor(seededRandom(`${current.team.code}:${current.personKey}`)() * COMMON_CHALLENGES.length)];
     const cards = [[`강점 · ${title[0]}`, title[2]], [`가치 · ${value[0]}`, value[2]], ["누구에게나", common]];
-    draw(box, `${sayLines("내 카드에 맞춰 나온 세 장입니다. 하나를 고르고, 낱말을 내 이야기로 고쳐도 됩니다.")}
+    draw(box, `${sayLines("내 카드에 맞춰 나온 세 장입니다. 하나를 고르고 낱말을 내 이야기로 고쳐도 됩니다.")}
       <div class="choices">${cards.map(([from, text], i) => `<button type="button" class="${answers.challenge === text ? "on" : ""}" aria-pressed="${answers.challenge === text}" data-do="pick" data-value="${i}"><span>${from}</span><b>${text}</b></button>`).join("")}</div>
       <label class="field"><span>나의 다음 도전</span><input type="text" maxlength="60" id="challenge" value="${escapeHtml(answers.challenge || "")}"></label>
       <label class="field"><span>언제까지</span><input type="date" id="until" value="${escapeHtml(answers.until || "")}"></label>`, {
@@ -745,7 +768,7 @@ const GAMES = {
     // 마친 회차를 고칠 때는 모임의 마무리 안내 대신 저장 방법만 알려 줍니다
     if (now.solo) return draw(box, `${head}<p class="hint">아래 ‘이 회차 마치기’를 눌러야 저장됩니다.</p>`);
     // 할 일은 자리 번호로 나눕니다. 내 일만 밝게 보입니다
-    const steps = [[0, "얻은 카드를 서로 보여 주며, 오늘 가장 기억나는 순간을 한마디씩 나눕니다."], [2, "2번 자리는 사진 한 장을 단톡방에 올립니다. 오늘 가장 웃겼던 한마디를 사진 아래에 적어 주세요. 손이나 테이블만 찍어도 됩니다."]];
+    const steps = [[0, "얻은 카드를 서로 보여 주며 오늘 가장 기억나는 순간을 한마디씩 나눕니다."], [2, "2번 자리는 사진 한 장을 단톡방에 올립니다. 오늘 가장 웃겼던 한마디를 사진 아래에 적어 주세요. 손이나 테이블만 찍어도 됩니다."]];
     if (session.next) steps.push([3, "3번 자리는 다음 모임의 장소를 찾아, 전날 단톡방에 알려 주세요."]);
     return draw(box, `${head}
       <ol class="steps">${steps.map(([seat, step]) => `<li class="${seat === mySeat() ? "on" : ""}">${step}</li>`).join("")}</ol>

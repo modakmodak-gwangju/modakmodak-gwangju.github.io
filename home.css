@@ -48,12 +48,12 @@
 
 /* ---------- 별일 아닌 일이 이름이 됩니다 ---------- */
 /* 휴대폰에서는 옆으로 넘기는 카드, 넓은 화면에서는 한 줄에 펼칩니다 */
-.name-list { list-style: none; margin: 0 -20px; padding: 0 20px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.name-list { list-style: none; margin: 0 -20px; padding: 0 20px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; } /* 넘길 때 첫 카드가 글과 같은 줄에 서도록 */
 .name-list::-webkit-scrollbar { display: none; }
 .name-list li { scroll-snap-align: start; padding: 20px; border-radius: 14px; background: var(--char); display: flex; flex-direction: column; gap: 14px; }
-.name-list .from { margin: 0; font-size: .875rem; color: var(--dim); }
+.name-list .from { margin: 0; font-size: .875rem; line-height: 1.55; color: var(--dim); white-space: pre-line; } /* data.js 에서 정한 자리에서만 줄을 바꿉니다 */
 .name-list .from::before { content: "나만 해 본 일"; display: block; font-size: .75rem; color: var(--flame); margin-bottom: 2px; }
-.name-list .to { margin: auto 0 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.35; letter-spacing: -.02em; }
+.name-list .to { margin: auto 0 0; font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.35; letter-spacing: -.02em; white-space: pre-line; }
 .name-list .to::before { content: "두 사람이 지어 준 이름"; display: block; font-family: var(--body); font-weight: 400; font-size: .75rem; letter-spacing: 0; color: var(--flame); margin-bottom: 4px; }
 
 /* ---------- 30초 맛보기 ---------- */
@@ -158,6 +158,18 @@
 .page .six { margin-top: 8px; }
 .page .cert .button { margin-top: 8px; }
 /* 홈의 더 알아보기: 각 페이지로 가는 줄 */
+/* 21일 뒤 손에 남는 것: 가는 줄로 나눈 목록. 받는 것은 굵게, 풀이는 그 아래에 */
+.get-list { list-style: none; margin: 0; padding: 0; max-width: 44em; }
+.get-list li { display: grid; gap: 4px; padding: 18px 0; border-top: 1px solid var(--line); }
+.get-list li:last-child { border-bottom: 1px solid var(--line); }
+.get-list b { font-size: 1.125rem; }
+.get-list span { color: var(--dim); font-size: .9375rem; word-break: keep-all; }
+
+/* 운영진이 하는 이유: 긴 글이라 한 줄 길이를 짧게 둡니다 */
+.why-text { max-width: 34em; }
+.why-text p { color: var(--soft); word-break: keep-all; }
+.why-text .text-link { display: inline-block; margin-top: 16px; color: var(--paper); text-decoration: underline; text-underline-offset: 4px; }
+
 .go { list-style: none; margin: 0; padding: 0; }
 .go a { display: flex; flex-direction: column; gap: 2px; padding: 18px 32px 18px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; position: relative; }
 .go li:last-child a { border-bottom: 1px solid var(--line); }
@@ -187,6 +199,10 @@
   .home main.page > section { padding-top: 112px; }
   .info { grid-template-columns: 140px minmax(0, 1fr); }
   .says { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 48px; align-items: end; }
+  /* 받는 것, 하는 이유: 넓은 화면에서는 제목을 왼쪽에 두고 글을 오른쪽에 둡니다 */
+  .gets, .why { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 64px; align-items: start; }
+  .gets h2, .why h2 { grid-row: span 3; }
+  .gets > :not(h2), .why > :not(h2) { grid-column: 2; }
   .go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .go li:nth-last-child(2) a { border-bottom: 1px solid var(--line); }
   .home main > section { padding-top: 140px; }
@@ -198,7 +214,7 @@
   .facts3 span { font-size: .9375rem; }
   .lead { padding-bottom: 8px; }
   .motion { bottom: 16px; right: 24px; }
-  .name-list { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); overflow: visible; }
+  .name-list { margin: 0 -32px; padding: 0 32px 8px; grid-auto-columns: 260px; scroll-padding-inline: 32px; } /* 다섯 장이 한 줄에 안 들어가면 옆으로 넘겨 봅니다 */
   .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
   .six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 20px; }
   .six li { border: 0; padding: 0; }
@@ -215,3 +231,37 @@
 @media (min-width: 900px) {
   .taste { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
 }
+
+/* 다섯 장이 한 줄에 들어가는 넓은 화면: 남는 카드 없이 한 줄로 놓습니다 */
+@media (min-width: 1240px) {
+  .name-list { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); overflow: visible; }
+}
+
+/* 신청서 (신청 방법 페이지) */
+.apply-form { max-width: 640px; }
+.apply-form fieldset { border: 0; padding: 0; margin: 20px 0; min-width: 0; }
+.apply-form legend, .apply-form .field > span { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.apply-form select, .apply-form textarea { width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; color: inherit; background: var(--char); border: 1px solid var(--edge-line); border-radius: 10px; }
+.apply-form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(-45deg, transparent 50%, var(--dim) 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.apply-form select option { background: var(--char); color: var(--paper); }
+.apply-form textarea { resize: vertical; line-height: 1.6; }
+.apply-form input:focus-visible, .apply-form select:focus-visible, .apply-form textarea:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+.apply-form .hint { font-size: .8125rem; color: var(--dim); margin: -2px 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; margin: 0; cursor: pointer; }
+.chip span { display: flex; align-items: center; margin: 0; font-weight: 400; min-height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--rim); background: var(--char); font-size: .9375rem; }
+.chip input:checked + span { background: var(--flame); color: var(--coal); font-weight: 700; box-shadow: none; }
+.chip input:focus-visible + span { outline: 2px solid var(--flame); outline-offset: 2px; }
+.checks label span { margin: 0; font-weight: 400; display: inline; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: .9375rem; line-height: 1.5; cursor: pointer; }
+.checks input { flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 3px 0 0; accent-color: var(--flame); } /* 공용 입력칸 높이(52px)를 체크박스에서는 풉니다 */
+.privacy { margin: 4px 0 0 30px; font-size: .8125rem; color: var(--dim); }
+.privacy summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.privacy p { margin: 8px 0 0; line-height: 1.6; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-error { color: var(--warn); font-size: .9375rem; margin: 8px 0 12px; }
+.form-done { max-width: 640px; padding: 24px; border-radius: 14px; background: var(--char); }
+.form-done h3 { font-size: 1.375rem; margin-bottom: 10px; }
+.form-done:focus { outline: none; }
+.form-done a, .privacy a { color: var(--paper); text-underline-offset: 3px; }
